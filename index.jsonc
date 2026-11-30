@@ -9,13 +9,15 @@
   "name": "@rljson/db",
 
   // 1-2 sentence summary about this repo.
-  "summary": "High-level read/write layer over any Io: routes, controllers (tree, cake, layer, component, sliceIds), joins, inserts with insert history, multi-edits, Connector for ref sync. One event model (DbEvents): hooks before reads/writes (allow, refuse, filter), observers after writes and inserts (Notify).",
+  "summary": "High-level database on an Io: get/insert by route over components, trees, cakes, layers, sliceIds; insert history, time travel, Join, multi-edits, edit chains. Connector: client side of the sync protocol. MissingRows: the rows under a ref a store lacks. DbEvents: one event model, hooks before reads/writes (allow, refuse, filter), observers after writes and inserts (Notify).",
 
   // 1-3 bullet points: the problem space.
   "domain": [
-    "query and insert hierarchical, content-addressed Rljson data by route",
-    "sync refs between nodes: Connector, stamps, ACK, gap-fill, conflicts",
-    "event model: before hooks with priority, loop protection, context; EventIo wraps any Io; MockHook for tests"
+    "content-addressed, immutable data: route queries, insert history, DAG-branch conflict detection, query cache",
+    "Join (column selection, row filter/sort, setValue), MultiEditManager, EditChainManager",
+    "Connector: refs over a socket (dedup, gap fill, predecessors, bootstrap, stamps), stateBeaconEvent",
+    "MissingRows: walks every row under a ref in one store, memoized by hash",
+    "event model: DbEvents hooks (priority, loop protection, context), EventIo wraps any Io, db.ioFor, MockHook"
   ],
 
   // The repos this one depends on and the repos depending on it.
@@ -23,17 +25,18 @@
   "interfaces": {
     // "<repo-a>": "why / API"
     "uses": {
-      "rljson": "Route, Rljson, TableCfg, InsertHistoryRow, sync types",
-      "io": "Io (wrapped by EventIo), IoMem",
-      "hash": "hip, hsh, rmhsh; rehash filtered tables",
-      "json": "Json, JsonValue",
-      "validate": "data validation on import"
+      "rljson": "routes, table types, Connector wire types (ConnectorPayload, SyncConfig), syncEvents, Validate/BaseValidator on import",
+      "io": "Io, IoMem: storage, wrapped by EventIo; Socket: Connector transport",
+      "hash": "hip/hsh/rmhsh: rows, inserts, edits, rehash of filtered tables",
+      "json": "Json types, equals, merge",
+      "converter": "test: mass data (fromJson, DecomposeChart)"
     },
 
     // "<repo-b>": "why / API"
     "usedBy": {
-      "server": "Db, DbEvents, Connector, stateBeaconEvent",
-      "fs-agent": "Db, Connector",
+      "server": "Db, DbEvents (server.db, ioFor per client), Connector, stateBeaconEvent, MissingRows",
+      "fs-agent": "Db, Connector, trees (insertTrees), stateBeaconEvent",
+      "mongo-agent": "Db, MultiEditManager; Connector subset (EditSyncConnector)",
       "cos-one-client": "Db, Connector",
       "cos-cloud-platform-app": "Db, Connector"
     }

@@ -51,6 +51,8 @@ export { MockHook } from './events/mock-hook.ts';
 export type { MockHookOptions } from './events/mock-hook.ts';
 export { Notify } from './notify.ts';
 export type { NotifyCallback } from './notify.ts';
+export { MissingRows } from './missing-rows.ts';
+export type { MissingRow, MissingRowsOptions } from './missing-rows.ts';
 export {
   exampleEditActionColumnSelection,
   exampleEditActionColumnSelectionOnlySomeColumns,
