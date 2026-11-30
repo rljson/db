@@ -44,8 +44,9 @@ found in the LICENSE file in the root of this package.
 - Reads covered: `readRows`, `readRowsByHashes`, `dump`, `dumpTable`,
   `rowCount`. Writes covered: `write`, `createOrExtendTable`. Table
   configurations, content types and `tableExists` pass unchanged.
-- Adding or removing a read hook clears the query cache of the `Db`, whose
-  entries were read under the old hooks.
+- While read hooks are registered, the `Db` reads past its query cache and
+  the row caches of `Core`: a cached row would skip a hook that decides
+  anew on every read, e.g. after rights were taken away.
 
 ## Observers and Notify
 

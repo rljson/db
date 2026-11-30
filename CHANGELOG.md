@@ -19,6 +19,9 @@
   The context names who reads or writes; `ioFor` serves the same store with
   another context. `EventIo` wraps any `Io`.
 - **`MockHook`** records what it sees and refuses or filters as configured.
+- **Caches and read hooks.** While read hooks are registered, the query
+  cache of `Db` and the row caches of `Core` are bypassed, so every read
+  passes the hooks. `Core` takes `{ bypassRowCache }`.
 - `Notify`, `NotifyCallback` and `DbOptions` are exported.
 ### `MissingRows`: the rows under a ref a store lacks
 

@@ -16,10 +16,28 @@ import {
   Tables,
 } from '@rljson/rljson';
 
+/** Options of {@link Core} */
+export interface CoreOptions {
+  /**
+   * Asked before every row read: true reads past the row caches and keeps
+   * the result out of them, e.g. while the Io decides anew on every read.
+   * Default: never.
+   */
+  readonly bypassRowCache?: () => boolean;
+}
+
 /** Implements core functionalities like importing data, setting tables  */
 export class Core {
   // ...........................................................................
-  constructor(private readonly _io: Io) {}
+  constructor(
+    private readonly _io: Io,
+    options: CoreOptions = {},
+  ) {
+    this._bypassRowCache = options.bypassRowCache ?? (() => false);
+  }
+
+  /** See {@link CoreOptions.bypassRowCache} */
+  private readonly _bypassRowCache: () => boolean;
 
   static example = async () => {
     return new Core(await IoMem.example());
@@ -241,8 +259,9 @@ export class Core {
   /** Reads a specific row from a database table */
   async readRow(table: string, rowHash: string): Promise<Rljson> {
     const key = table + '|' + rowHash;
+    const useCache = !this._bypassRowCache();
 
-    const cached = this._rowCache.get(key);
+    const cached = useCache ? this._rowCache.get(key) : undefined;
     if (cached) {
       return cached;
     }
@@ -260,7 +279,7 @@ export class Core {
       })
       .then((result) => {
         // Only cache successful single-row lookups
-        if (result[table]?._data?.length === 1) {
+        if (useCache && result[table]?._data?.length === 1) {
           if (this._rowCache.size >= this._maxRowCacheEntries) {
             const oldest = this._rowCache.keys().next().value as string;
             this._rowCache.delete(oldest);
@@ -319,11 +338,14 @@ export class Core {
     const result = new Map<string, Json>();
     const missing: string[] = [];
     const seen = new Set<string>();
+    const useCache = !this._bypassRowCache();
 
     for (const hash of hashes) {
       if (seen.has(hash)) continue;
       seen.add(hash);
-      const cached = this._batchRowCache.get(table + '|' + hash);
+      const cached = useCache
+        ? this._batchRowCache.get(table + '|' + hash)
+        : undefined;
       if (cached) {
         result.set(hash, cached);
       } else {
@@ -343,7 +365,7 @@ export class Core {
       for (const row of fetched[table]._data as Json[]) {
         const hash = (row as any)._hash as string;
         result.set(hash, row);
-        this._batchRowCacheSet(table + '|' + hash, row);
+        if (useCache) this._batchRowCacheSet(table + '|' + hash, row);
       }
     } else {
       // Fallback: per-hash reads through the cached, coalescing readRow
@@ -355,7 +377,7 @@ export class Core {
           const row = (rows as Json[])[0];
           if (row) {
             result.set(hash, row);
-            this._batchRowCacheSet(table + '|' + hash, row);
+            if (useCache) this._batchRowCacheSet(table + '|' + hash, row);
           }
         }),
       );

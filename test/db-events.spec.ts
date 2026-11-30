@@ -113,6 +113,29 @@ describe('Db with events', () => {
       );
     });
 
+    it('ask the hooks again on every read, past all caches', async () => {
+      const { rljson } = await db.get(route, {});
+      const hash = (rljson.carGeneral._data as Json[])[0]._hash as string;
+      const byRef = Route.fromFlat(`/carGeneral@${hash}`);
+
+      let refuse = false;
+      db.events.beforeRead(() => (refuse ? { refuse: 'revoked' } : undefined));
+
+      await db.get(byRef, {});
+      await db.core.readRow('carGeneral', hash);
+      await db.core.readRowsByHashes('carGeneral', [hash]);
+      expect(db.cache.size).toBe(0);
+
+      refuse = true;
+      await expect(db.get(byRef, {})).rejects.toThrow('revoked');
+      await expect(db.core.readRow('carGeneral', hash)).rejects.toThrow(
+        'revoked',
+      );
+      await expect(
+        db.core.readRowsByHashes('carGeneral', [hash]),
+      ).rejects.toThrow('revoked');
+    });
+
     it('drop cached results when a read hook is added or removed', async () => {
       const all = await brands(db);
       const remove = db.events.beforeRead(() => ({

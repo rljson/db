@@ -682,7 +682,8 @@ await db.insert(route, data); // throws DbHookRefusedError
 - Several `Db`s can share one event model: `new Db(io, { events })`.
 - `MockHook` records what it sees and refuses or filters as configured, for
   tests: `MockHook.example(db.events, { refuseWrites: 'no' })`.
-- Adding or removing a read hook empties the query cache of the `Db`.
+- While read hooks are registered, the `Db` reads past its query cache and
+  its row caches, so every read passes the hooks again.
 - Table configurations, content types and `tableExists` pass without hooks.
 
 ### Caching

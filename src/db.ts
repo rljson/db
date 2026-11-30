@@ -99,11 +99,12 @@ export class Db {
     this.context = options.context ?? {};
     this._rawIo = io;
     this._io = this.events.io(io, this.context);
-    this.core = new Core(this._io);
+    this.core = new Core(this._io, {
+      // Cached rows would skip the read hooks
+      bypassRowCache: () => this.events.hasReadHooks,
+    });
     this.notify = new Notify(this.events);
 
-    // Cached reads would bypass a read hook added later
-    this.events.onReadHooksChanged(() => this._cache.clear());
   }
 
   /**
@@ -238,10 +239,12 @@ export class Db {
     // Default options
     const opts = options ?? {};
 
-    //Check if cacheable
+    //Check if cacheable. A cached result would skip the read hooks, which
+    //decide anew on every read.
     const routeHasRefs = route.flat != route.flatWithoutRefs;
     const hasFilter = filter !== undefined && filter.length > 0;
-    const cacheable = !!routeHasRefs || !!hasFilter;
+    const cacheable =
+      !this.events.hasReadHooks && (!!routeHasRefs || !!hasFilter);
     let cacheHash = '';
 
     if (cacheable) {

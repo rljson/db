@@ -20,7 +20,7 @@ import {
 } from '@rljson/rljson';
 
 import { traverse } from 'object-traversal';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Core } from '../src/core';
 
@@ -394,6 +394,42 @@ describe('Core', () => {
       expect((core as any)._rowCache.size).toBe(1);
 
       (core as any)._maxRowCacheEntries = 10000;
+    });
+  });
+
+  describe('bypassRowCache', () => {
+    it('reads past the row caches while it returns true', async () => {
+      let bypass = true;
+      const bypassing = new Core(io, { bypassRowCache: () => bypass });
+      const row = ((await bypassing.dumpTable('table')).table as TableType)
+        ._data[0];
+      const hash = row._hash as string;
+
+      const first = await bypassing.readRow('table', hash);
+      const second = await bypassing.readRow('table', hash);
+      expect(second).not.toBe(first);
+      expect(second).toEqual(first);
+
+      const batchReads = vi.spyOn(io, 'readRowsByHashes');
+      await bypassing.readRowsByHashes('table', [hash]);
+      const batch = await bypassing.readRowsByHashes('table', [hash]);
+      expect(batch.get(hash)).toEqual(row);
+      expect(batchReads).toHaveBeenCalledTimes(2);
+
+      const ioWithoutBatch = Object.create(io);
+      ioWithoutBatch.readRowsByHashes = undefined;
+      const rowReads = vi.spyOn(ioWithoutBatch, 'readRows');
+      const noBatch = new Core(ioWithoutBatch, { bypassRowCache: () => true });
+      await noBatch.readRowsByHashes('table', [hash]);
+      const viaRow = await noBatch.readRowsByHashes('table', [hash]);
+      expect(viaRow.get(hash)).toEqual(row);
+      expect(rowReads).toHaveBeenCalledTimes(2);
+
+      // Back to caching once it returns false
+      bypass = false;
+      const cached1 = await bypassing.readRow('table', hash);
+      const cached2 = await bypassing.readRow('table', hash);
+      expect(cached2).toBe(cached1);
     });
   });
 

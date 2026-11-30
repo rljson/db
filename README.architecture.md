@@ -315,8 +315,10 @@ wrapped Io (IoMem, IoMulti, …)
 - A filter of a hook registered with `tables` applies only to those tables;
   a filtered table that carried a `_hash` is rehashed, and so is the
   surrounding Rljson.
-- Adding or removing a before-read hook clears `Db._cache`, whose entries
-  were read under the old hooks.
+- While before-read hooks are registered, `Db._cache` and the row caches of
+  `Core` (`CoreOptions.bypassRowCache`) are neither read nor written: a
+  cached result would skip hooks that decide anew on every read. Without
+  read hooks, the caches work as before.
 - `Db.clone(io)` creates a `Db` with an event model of its own, as before.
 
 #### Cakes and layers derived from a previous version
