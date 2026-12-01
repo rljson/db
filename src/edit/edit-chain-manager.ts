@@ -12,6 +12,8 @@ import {
   Edit,
   EditAction,
   EditHistory,
+  HistoryContext,
+  historyContextColumns,
   MultiEdit,
   timeId,
 } from '@rljson/rljson';
@@ -60,6 +62,12 @@ export interface EditChainAppendOptions {
    * entry gets the same ref on both.
    */
   timeId?: string;
+
+  /**
+   * Who or what caused the entry, stored in the columns `user` and `context`
+   * of its `EditHistory` row. Default: the context of the Db.
+   */
+  context?: HistoryContext;
 }
 
 // .............................................................................
@@ -124,6 +132,7 @@ export class EditChainManager {
       previous: [...opts.previous],
       _hash: '',
     };
+    Object.assign(history, historyContextColumns(opts.context));
     const head = this._refOf(
       await this._db.addEditHistory(this._key, history),
       'EditHistory',

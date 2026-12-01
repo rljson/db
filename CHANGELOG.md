@@ -2,6 +2,24 @@
 
 ## [Unreleased]
 
+### Who caused a change: history context, short user IDs, history index
+
+- **`Db` writes a history context.** The `context` of a `Db`, or the
+  `context` option of `insert`, `insertTrees` and `EditChainManager.append`,
+  goes into every insert and edit history row: the user in the column
+  `user`, the other keys in `context`. The data rows and their hashes stay
+  untouched. `db.historyContext()` resolves it; `DbInsertOptions` names the
+  options of `insert`.
+- **`Connector` carries the context.** It sends the context of an insert as
+  `ctx` and hands a valid received one to its listeners as
+  `RefArrivalInfo.context`.
+- **`UserIds`**: maps long user IDs to short ones in a users table, assigns
+  the next free short ID, never gives one twice and refuses a table where two
+  users share one.
+- **`HistoryIndex`**: answers `whoWrote`, `changesOf`, `creatorOf`,
+  `participantsOf`, `changesBy` and `valueChanges` from the insert history,
+  follows later inserts through the event model.
+
 ### One event model for hooks, observers and notifiers
 
 - **`DbEvents`: hooks before every read and write.** A hook lets the

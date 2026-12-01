@@ -24,7 +24,14 @@ export type {
   SyncEventNames,
 } from '@rljson/rljson';
 export { Db } from './db.ts';
-export type { DbOptions } from './db.ts';
+export type { DbInsertOptions, DbOptions } from './db.ts';
+export { HistoryIndex } from './history/history-index.ts';
+export type {
+  HistoryEntry,
+  HistoryIndexOptions,
+  ValueChange,
+} from './history/history-index.ts';
+export { UserIds } from './history/user-ids.ts';
 export {
   DbEvents,
   DbHookLoopError,

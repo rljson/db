@@ -20,8 +20,12 @@ import {
   EditHistoryTable,
   EditsTable,
   getTimeIdTimestamp,
+  HistoryContext,
+  historyContextColumns,
+  historyContextOf,
   InsertHistoryRow,
   InsertHistoryTimeId,
+  isEmptyHistoryContext,
   isTimeId,
   Layer,
   LayersTable,
@@ -76,12 +80,31 @@ export type ContainerWithControllers = Container & {
   controllers: Record<string, Controller<any, any, any>>;
 };
 
+/** Options of {@link Db.insert} */
+export interface DbInsertOptions {
+  /** Do not notify the observers of the insert */
+  readonly skipNotification?: boolean;
+
+  /** Do not write the insert into the insert history */
+  readonly skipHistory?: boolean;
+
+  /**
+   * Who or what caused the insert. Written into the `context` column of the
+   * insert history row. Default: the context of the Db.
+   */
+  readonly context?: HistoryContext;
+}
+
 /** Options of {@link Db} */
 export interface DbOptions {
   /** The event model of the Db. Default: a new one. */
   readonly events?: DbEvents;
 
-  /** Who or what reads and writes through the Db, passed to every hook */
+  /**
+   * Who or what reads and writes through the Db, passed to every hook.
+   * Written as `context` into every insert and edit history row the Db
+   * writes, see {@link Db.historyContext}.
+   */
   readonly context?: DbEventContext;
 }
 
@@ -132,8 +155,29 @@ export class Db {
    */
   readonly events: DbEvents;
 
-  /** Who or what reads and writes through the Db, passed to every hook */
+  /**
+   * Who or what reads and writes through the Db, passed to every hook and
+   * written into every history row, see {@link Db.historyContext}
+   */
   readonly context: DbEventContext;
+
+  // ...........................................................................
+  /**
+   * Returns the history context written into an insert or edit history row
+   * @param context - The context of one insert or edit. Default: the context
+   * of the Db.
+   * @returns The context without undefined values, or undefined if it is
+   * empty
+   */
+  historyContext(context?: HistoryContext): HistoryContext | undefined {
+    const source = (context ?? this.context) as HistoryContext;
+    if (isEmptyHistoryContext(source)) return undefined;
+    const result: HistoryContext = {};
+    for (const [key, value] of Object.entries(source)) {
+      if (value !== undefined) result[key] = value;
+    }
+    return result;
+  }
 
   // ...........................................................................
   /**
@@ -1589,7 +1633,7 @@ export class Db {
   async insert(
     route: Route,
     tree: Json,
-    options?: { skipNotification?: boolean; skipHistory?: boolean },
+    options?: DbInsertOptions,
   ): Promise<InsertHistoryRow<any>[]> {
     const controllers = await this.indexedControllers(
       Route.fromFlat(route.flatWithoutRefs),
@@ -1598,7 +1642,10 @@ export class Db {
     for (const [tableKey, controller] of Object.entries(controllers)) {
       runFns[tableKey] = controller.insert.bind(controller);
     }
-    const insertHistoryRow = await this._insert(route, tree, runFns, options);
+    const insertHistoryRow = await this._insert(route, tree, runFns, {
+      ...options,
+      context: this.historyContext(options?.context),
+    });
 
     //Write insertHistory
     if (!options?.skipHistory)
@@ -1629,7 +1676,8 @@ export class Db {
    *
    * @param treeKey - The tree table key (must end with "Tree")
    * @param trees - Pre-decomposed Tree nodes, root LAST
-   * @param options - Optional: skip notification or history
+   * @param options - Optional: skip notification or history, predecessors,
+   *   the context of the insert (default: the context of the Db)
    * @returns The InsertHistoryRow for the root node
    */
   async insertTrees(
@@ -1639,6 +1687,7 @@ export class Db {
       skipNotification?: boolean;
       skipHistory?: boolean;
       previous?: InsertHistoryTimeId[];
+      context?: HistoryContext;
     },
   ): Promise<InsertHistoryRow<any>[]> {
     if (!trees || trees.length === 0) {
@@ -1682,6 +1731,12 @@ export class Db {
       result.previous = options.previous;
     }
 
+    // Who or what caused the insert, never part of the tree's hash
+    Object.assign(
+      result,
+      historyContextColumns(this.historyContext(options?.context)),
+    );
+
     // Write InsertHistory
     if (!options?.skipHistory) {
       await this._writeInsertHistory(treeKey, result);
@@ -1713,7 +1768,7 @@ export class Db {
     route: Route,
     tree: Json,
     runFns: Record<string, ControllerRunFn<any, any>>,
-    options?: { skipNotification?: boolean; skipHistory?: boolean },
+    options?: DbInsertOptions,
     parentBase?: Ref,
   ): Promise<InsertHistoryRow<any>[]> {
     const results: InsertHistoryRow<any>[] = [];
@@ -1774,7 +1829,7 @@ export class Db {
           childRoute,
           { [childTableKey]: childTree },
           runFns,
-          undefined,
+          { context: options?.context },
           baseCake?.layers[childTableKey],
         );
 
@@ -1838,6 +1893,7 @@ export class Db {
                   childRoute,
                   componentTree as any,
                   runFns,
+                  { context: options?.context },
                 );
 
                 /* v8 ignore next -- @preserve */
@@ -1928,6 +1984,7 @@ export class Db {
                   childRoute,
                   { [childTableKey]: value as any },
                   runFns,
+                  { context: options?.context },
                 );
                 resolvedComponent[property] = writtenReferences.map(
                   (wr) => (wr as any)[childTableKey + 'Ref'],
@@ -2061,6 +2118,14 @@ export class Db {
             })),
           );
         }
+      }
+    }
+
+    //Who or what caused the insert, never part of the data's hash
+    if (options?.context) {
+      const columns = historyContextColumns(options.context);
+      for (const result of results) {
+        Object.assign(result, columns);
       }
     }
 
@@ -2501,9 +2566,13 @@ export class Db {
   /**
    * Add an edit history entry
    * @param cakeKey - The cake table key
-   * @param editHistory - The edit history entry to add
+   * @param editHistory - The edit history entry to add. Without a `user` and
+   *   `context` of its own it gets the context of the Db, see
+   *   {@link Db.historyContext}.
    */
   public async addEditHistory(cakeKey: string, editHistory: EditHistory) {
+    const context = this.historyContext(historyContextOf(editHistory));
+    editHistory = { ...editHistory, ...historyContextColumns(context) };
     return this.insert(
       Route.fromFlat(cakeKey + 'EditHistory'),
       {
