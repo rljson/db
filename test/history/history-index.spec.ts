@@ -10,6 +10,7 @@ import { Route, TableCfg } from '@rljson/rljson';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Db } from '../../src/db';
+import { DbEvents } from '../../src/events/db-events';
 import { HistoryIndex } from '../../src/history/history-index';
 
 // .............................................................................
@@ -256,7 +257,6 @@ describe('HistoryIndex', () => {
       const io = new IoMem();
       await io.init();
       await io.isReady();
-      const { DbEvents } = await import('../../src/events/db-events');
       db = new Db(io, { events: new DbEvents({ onObserverError: errors }) });
       await db.core.createTableWithInsertHistory(cfg('prices'));
       index = new HistoryIndex(db);
