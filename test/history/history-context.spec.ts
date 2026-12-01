@@ -69,6 +69,19 @@ describe('history context', () => {
       expect(db.historyContext({ user: 4 })).toEqual({ user: 4 });
     });
 
+    it('refuses an invalid context before anything is written', async () => {
+      const db = await newDb();
+      await expect(
+        db.insert(pricesRoute, priceTree('p1', 10), {
+          context: { user: 'long-user-id' as any },
+        }),
+      ).rejects.toThrow(
+        'Db: invalid history context. The user of a history context must ' +
+          'be an integer from 1 to 65535, but is "long-user-id".',
+      );
+      expect((await db.core.dumpTable('prices')).prices._data).toEqual([]);
+    });
+
     it('is undefined for an empty context', async () => {
       const db = await newDb();
       expect(db.historyContext()).toBeUndefined();

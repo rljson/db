@@ -107,7 +107,7 @@ export class UserIds {
   /**
    * Returns the short ID of a user, giving the next free one to a new user.
    * A known user keeps the short ID; a new display name is written as a new
-   * row.
+   * row, no display name keeps the known one.
    * @param id - The long ID of the user
    * @param displayName - A name to show for the user
    * @returns The short ID
@@ -163,8 +163,12 @@ export class UserIds {
     id: string,
     displayName?: string,
   ): Promise<ShortUserId> {
+    // A known user keeps the row unless a new display name is given
     const known = this._byId.get(id);
-    if (known && known.displayName === displayName) {
+    if (
+      known &&
+      (displayName === undefined || known.displayName === displayName)
+    ) {
       return known.shortId;
     }
 

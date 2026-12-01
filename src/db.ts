@@ -26,6 +26,7 @@ import {
   InsertHistoryRow,
   InsertHistoryTimeId,
   isEmptyHistoryContext,
+  validateHistoryContext,
   isTimeId,
   Layer,
   LayersTable,
@@ -89,8 +90,8 @@ export interface DbInsertOptions {
   readonly skipHistory?: boolean;
 
   /**
-   * Who or what caused the insert. Written into the `context` column of the
-   * insert history row. Default: the context of the Db.
+   * Who or what caused the insert. Written into the columns `user` and
+   * `context` of the insert history row. Default: the context of the Db.
    */
   readonly context?: HistoryContext;
 }
@@ -102,8 +103,8 @@ export interface DbOptions {
 
   /**
    * Who or what reads and writes through the Db, passed to every hook.
-   * Written as `context` into every insert and edit history row the Db
-   * writes, see {@link Db.historyContext}.
+   * Written into the columns `user` and `context` of every insert and edit
+   * history row the Db writes, see {@link Db.historyContext}.
    */
   readonly context?: DbEventContext;
 }
@@ -168,10 +169,15 @@ export class Db {
    * of the Db.
    * @returns The context without undefined values, or undefined if it is
    * empty
+   * @throws if the context is invalid, e.g. its user is no short user ID
    */
   historyContext(context?: HistoryContext): HistoryContext | undefined {
     const source = (context ?? this.context) as HistoryContext;
     if (isEmptyHistoryContext(source)) return undefined;
+    const errors = validateHistoryContext(source);
+    if (errors.length > 0) {
+      throw new Error(`Db: invalid history context. ${errors.join(' ')}`);
+    }
     const result: HistoryContext = {};
     for (const [key, value] of Object.entries(source)) {
       if (value !== undefined) result[key] = value;

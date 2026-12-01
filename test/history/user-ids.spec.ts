@@ -82,6 +82,12 @@ describe('UserIds', () => {
       );
     });
 
+    it('keeps the display name when none is given', async () => {
+      await ids.assign('long-a', 'A');
+      expect(await ids.assign('long-a')).toBe(1);
+      expect(ids.displayNameOf(1)).toBe('A');
+    });
+
     it('keeps the short ID when the display name changes', async () => {
       await ids.assign('long-a', 'A');
       await ids.assign('long-b', 'B');
