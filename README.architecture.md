@@ -16,6 +16,7 @@ This document provides a deep dive into the architecture, design patterns, and i
 - [Join System](#join-system)
 - [Multi-Edit System](#multi-edit-system)
 - [Event Model](#event-model)
+- [History Context](#history-context)
 - [Design Decisions](#design-decisions)
 
 ## Overview
@@ -333,6 +334,47 @@ else the stored row whose `_hash` the inserted cake carries (the tree a
 - The new layer gets `base: <previous layer>` and only the edited items in
   `add`; untouched items are inherited through the base chain
 - Without a stored previous version, only the given data is written
+
+## History Context
+
+Who or what caused a change is a `HistoryContext` of `@rljson/rljson`. It
+lives on the history rows only; the data rows and their hashes do not change.
+
+- **Writing.** `Db.historyContext(override?)` resolves the context of a
+  change: the one passed to `insert`, `insertTrees` or
+  `EditChainManager.append`, else the `context` of the `Db`, without undefined
+  values. `_insert` puts it on the rows of every level before it notifies the
+  observers, so the `Connector` sees it. `historyContextColumns` splits it into
+  the columns `user` (a plain number) and `context` (the other keys): Rljson
+  hashes every nested object, and a nested `{ user }` would cost about 50
+  bytes per row instead of 9. `addEditHistory` applies the same to edit
+  history entries.
+- **Hooks.** The before-write hooks see the context of the `Db` (or of
+  `ioFor`), not the context passed to one insert.
+- **Sync.** The `Connector` sends `historyContextOf(row)` as `ctx` and hands a
+  received, valid `ctx` to its listeners as `RefArrivalInfo.context`.
+- **Short user IDs.** `UserIds` keeps a users table (`createUsersTableCfg`):
+  the next short ID is the highest one plus one, assigned one call after the
+  other; rows are never removed, so a short ID is never given twice. Of
+  several rows of a user, the newest by insert history wins.
+- **Index.** `HistoryIndex` reads the insert history of the tables it is given
+  once and follows `afterInsert` from then on. It keeps entries by ref, by
+  object (the `id` column, or `objectIdOf`) and by user, each list sorted by
+  time. `valueChanges` reads the rows of an object's changes in one batch and
+  keeps a change only where the column differs from the one before.
+
+Measured with `IoMem`, 1000 inserts, 50 objects, 100 users
+(`test/history/history-cost.spec.ts`, one run on a developer machine):
+
+| What | Cost |
+| --- | --- |
+| Insert, without and with a user | about 0.05 to 0.08 ms both |
+| History row, without context / with user / with service context | 153 / 163 / 244 bytes |
+| Index build for 1000 changes | 5 ms |
+| `whoWrote`, `creatorOf` | about 0.1 µs |
+| `participantsOf` (40 changes) | about 0.4 µs |
+| `valueChanges` (40 changes) | about 0.3 ms |
+| The same participants by scanning the history | about 8 ms |
 
 ## Route Resolution
 

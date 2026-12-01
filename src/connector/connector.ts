@@ -14,6 +14,8 @@ import {
   GapFillRequest,
   GapFillResponse,
   clientId as generateClientId,
+  HistoryContext,
+  historyContextOf,
   isRefStamp,
   RefStamp,
   Route,
@@ -22,6 +24,7 @@ import {
   SyncEventNames,
   syncEvents,
   timeId,
+  validateHistoryContext,
 } from '@rljson/rljson';
 
 import { Db } from '../db.ts';
@@ -52,6 +55,13 @@ export type { ConnectorPayload } from '@rljson/rljson';
 export interface RefArrivalInfo {
   /** Predecessor content refs the sender declared, when causal ordering is on. */
   predecessorRefs?: string[];
+  /**
+   * Who or what caused the change, as the sender's insert history recorded
+   * it. Pass it as `context` when writing the change, e.g.
+   * `db.insertTrees(key, trees, { context: info.context })`, so the own
+   * history names the same author. Absent when the sender recorded none.
+   */
+  context?: HistoryContext;
   /** See {@link RefArrivalInfo}. `true` when it cannot be determined. */
   isNewestFromSender: boolean;
   /**
@@ -166,7 +176,7 @@ export class Connector {
    *   forwarded or announced again. A stamping hub keeps a payload's stamp
    *   instead of minting a second one. A malformed stamp is not sent.
    */
-  send(ref: string, opts?: { stamp?: RefStamp }) {
+  send(ref: string, opts?: { stamp?: RefStamp; context?: HistoryContext }) {
     if (this._hasSentRef(ref) || this._hasReceivedRef(ref)) return;
 
     this._addSentRef(ref);
@@ -197,6 +207,10 @@ export class Connector {
 
     if (isRefStamp(opts?.stamp)) {
       payload.stamp = opts.stamp;
+    }
+
+    if (opts?.context) {
+      payload.ctx = opts.context;
     }
 
     this._lastSentRef = ref;
@@ -634,6 +648,13 @@ export class Connector {
       isNewestFromSender,
     };
     if (isRefStamp(payload.stamp)) info.stamp = payload.stamp;
+    // A context from the wire is checked before anybody records it
+    if (
+      payload.ctx !== undefined &&
+      validateHistoryContext(payload.ctx).length === 0
+    ) {
+      info.context = payload.ctx;
+    }
     this._notifyCallbacks(ref, payload.p, info);
 
     // Send individual client ACK if required
@@ -781,7 +802,7 @@ export class Connector {
         this._lastPredecessors = refs;
       }
 
-      this.send(ref);
+      this.send(ref, { context: historyContextOf(ins) });
     });
   }
 

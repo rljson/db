@@ -444,6 +444,62 @@ console.log(history.usersInsertHistory._data);
 // ]
 ```
 
+### Who Changed What: History Context
+
+A `Db` records who or what caused each change on the history row, never on
+the data rows: the data and its hashes stay the same, whoever wrote them.
+Give the `Db` a context, or give one per insert:
+
+```typescript
+import { Db, HistoryIndex, UserIds } from '@rljson/db';
+
+// Every insert and edit of this Db names user 7
+const db = new Db(io, { context: { user: 7 } });
+
+// One insert names a service acting on behalf of user 2
+await db.insert(route, tree, {
+  context: { type: 'service', service: 'nightly-import', user: 2 },
+});
+```
+
+The history row stores `user` as a plain number and the other keys in
+`context` (`historyContextOf(row)` of `@rljson/rljson` joins them).
+`insertTrees(key, trees, { context })` and `EditChainManager.append({ context })`
+take a context too; edit history entries get the context of the `Db` by
+default. A `Connector` sends the context of an insert as `ctx` and hands a
+received one to its listeners as `info.context`, so a receiver can write it
+into its own history: `db.insertTrees(key, trees, { context: info.context })`.
+
+**Short user IDs.** `UserIds` maps the long ID of a user to a short one of one
+or two bytes, kept in a users table:
+
+```typescript
+const userIds = new UserIds(db); // table `users`
+await userIds.init();
+const shortId = await userIds.assign('idp-user-4f1c', 'Alice'); // 1
+userIds.idOf(shortId); // 'idp-user-4f1c'
+```
+
+A short ID is never given twice. Let only one writer assign short IDs for a
+data set; `load()` refuses a table where two users share one.
+
+**Who changed this when.** `HistoryIndex` answers from the insert history
+without scanning it:
+
+```typescript
+const index = new HistoryIndex(db); // objects by their `id` column
+await index.add('prices');
+
+index.creatorOf('prices', 'chair'); // short ID of the first author
+index.participantsOf('prices', 'chair'); // everyone who changed it
+index.changesOf('prices', 'chair'); // [{ user, time, ref, context, ... }]
+index.whoWrote('prices', ref); // who wrote this version
+await index.valueChanges('prices', 'chair', 'price'); // who changed the price
+```
+
+The index follows later inserts through the event model;
+`await index.flush()` waits for them.
+
 ### Time-Travel Queries
 
 Query historical versions using timeIds:
@@ -876,7 +932,7 @@ Query data from the database.
 
 **Returns:** `Promise<ContainerWithControllers>`
 
-#### `db.insert(route, data, origin?, refs?)`
+#### `db.insert(route, data, options?)`
 
 Insert new data into the database.
 
@@ -884,8 +940,8 @@ Insert new data into the database.
 
 - `route: Route` - Destination route
 - `data: Json` - Data to insert
-- `origin?: Ref` - Optional origin reference
-- `refs?: ControllerRefs` - Optional controller references
+- `options?: DbInsertOptions` - `skipNotification`, `skipHistory`, and
+  `context`: who or what caused the insert (default: the context of the Db)
 
 **Returns:** `Promise<InsertHistoryRow[]>`
 
