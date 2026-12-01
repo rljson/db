@@ -2,4 +2,4 @@
 // Kept in sync by test/db_version.spec.ts.
 
 /** The version of the `@rljson/db` package. */
-export const dbVersion = '0.1.6';
+export const dbVersion = '0.2.0';
