@@ -5,6 +5,8 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
+  '@rljson/validate': link:./.gg/ts_links/@rljson/validate
+  '@rljson/io': link:./.gg/ts_links/@rljson/io
   '@rljson/rljson': link:./.gg/ts_links/@rljson/rljson
   eslint-plugin-tsdoc>@typescript-eslint/utils: ^8.62.1
 
@@ -16,8 +18,8 @@ importers:
         specifier: 0.0.22
         version: 0.0.22
       '@rljson/io':
-        specifier: 0.0.90
-        version: 0.0.90
+        specifier: link:.gg/ts_links/@rljson/io
+        version: link:.gg/ts_links/@rljson/io
       '@rljson/json':
         specifier: 0.0.23
         version: 0.0.23
@@ -25,8 +27,8 @@ importers:
         specifier: link:.gg/ts_links/@rljson/rljson
         version: link:.gg/ts_links/@rljson/rljson
       '@rljson/validate':
-        specifier: 0.0.17
-        version: 0.0.17
+        specifier: link:.gg/ts_links/@rljson/validate
+        version: link:.gg/ts_links/@rljson/validate
       filtrex:
         specifier: ^3.1.0
         version: 3.1.0
@@ -297,20 +299,8 @@ packages:
     resolution: {integrity: sha512-TP9TPKeE4ksyRy4q7EUOyETLrqH9Vbk7PzT8nCosDV6d8p+17TwPlL2tPqDqchBzSvKy8cRB9az7oZ27L6i9kg==}
     engines: {node: '>=22.14.0'}
 
-  '@rljson/io@0.0.90':
-    resolution: {integrity: sha512-4TTmTv79l5CKkAt6c4NW6NkC35TvGTpfnxgaYTmy2Xi58K0o62fA2i7Fqo3pXIF0U59aaPUt34zO9VnSwNCZQw==}
-    engines: {node: '>=22.14.0'}
-
-  '@rljson/is-ready@0.0.22':
-    resolution: {integrity: sha512-y8kvC7AZRnj3g1h4ABehhNEVbjxMtjKJZJEPT4/NESF2BtYKpXX5DVRJnbL+YMwSJoXVVklhQMzWDmRqvtcOtA==}
-    engines: {node: '>=22.14.0'}
-
   '@rljson/json@0.0.23':
     resolution: {integrity: sha512-ViYo8zx0z/SomjpS2f+xK+tS7HTwZI1HzRarHpXO3spVjpaF+GKCa7HgDXoV/Wc+zsliDzo8wz7S5NFb0yZaow==}
-    engines: {node: '>=22.14.0'}
-
-  '@rljson/validate@0.0.17':
-    resolution: {integrity: sha512-KXrk/C2Niqq+62KZUS8jQjUIjCREBE3SvwCV3iQMW2xPaahDkYv3Cj4oFuQ3jXJDyzrymo9HvrIo/qjZcayGbQ==}
     engines: {node: '>=22.14.0'}
 
   '@rolldown/binding-android-arm-eabi@1.3.4':
@@ -1747,23 +1737,7 @@ snapshots:
     dependencies:
       '@rljson/json': 0.0.23
 
-  '@rljson/io@0.0.90':
-    dependencies:
-      '@rljson/hash': 0.0.22
-      '@rljson/is-ready': 0.0.22
-      '@rljson/json': 0.0.23
-      '@rljson/rljson': link:.gg/ts_links/@rljson/rljson
-      '@rljson/validate': 0.0.17
-
-  '@rljson/is-ready@0.0.22': {}
-
   '@rljson/json@0.0.23': {}
-
-  '@rljson/validate@0.0.17':
-    dependencies:
-      '@rljson/hash': 0.0.22
-      '@rljson/json': 0.0.23
-      '@rljson/rljson': link:.gg/ts_links/@rljson/rljson
 
   '@rolldown/binding-android-arm-eabi@1.3.4':
     optional: true
