@@ -5,6 +5,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
+  '@rljson/io': link:./.gg/ts_links/@rljson/io
   eslint-plugin-tsdoc>@typescript-eslint/utils: ^8.62.1
 
 importers:
@@ -15,8 +16,8 @@ importers:
         specifier: 0.0.22
         version: 0.0.22
       '@rljson/io':
-        specifier: 0.0.92
-        version: 0.0.92
+        specifier: link:.gg/ts_links/@rljson/io
+        version: link:.gg/ts_links/@rljson/io
       '@rljson/json':
         specifier: 0.0.23
         version: 0.0.23
@@ -294,14 +295,6 @@ packages:
 
   '@rljson/hash@0.0.22':
     resolution: {integrity: sha512-TP9TPKeE4ksyRy4q7EUOyETLrqH9Vbk7PzT8nCosDV6d8p+17TwPlL2tPqDqchBzSvKy8cRB9az7oZ27L6i9kg==}
-    engines: {node: '>=22.14.0'}
-
-  '@rljson/io@0.0.92':
-    resolution: {integrity: sha512-BjCjZXFrHJMOuaiu+My8ForT5u5iuZrfYUmBMOCRlKWQvzzfwkZQ/KnMOd6CkA6XUtpqdIByAdsJ6w25ZXO8jA==}
-    engines: {node: '>=22.14.0'}
-
-  '@rljson/is-ready@0.0.22':
-    resolution: {integrity: sha512-y8kvC7AZRnj3g1h4ABehhNEVbjxMtjKJZJEPT4/NESF2BtYKpXX5DVRJnbL+YMwSJoXVVklhQMzWDmRqvtcOtA==}
     engines: {node: '>=22.14.0'}
 
   '@rljson/json@0.0.23':
@@ -1758,16 +1751,6 @@ snapshots:
   '@rljson/hash@0.0.22':
     dependencies:
       '@rljson/json': 0.0.23
-
-  '@rljson/io@0.0.92':
-    dependencies:
-      '@rljson/hash': 0.0.22
-      '@rljson/is-ready': 0.0.22
-      '@rljson/json': 0.0.23
-      '@rljson/rljson': 0.0.92
-      '@rljson/validate': 0.0.19
-
-  '@rljson/is-ready@0.0.22': {}
 
   '@rljson/json@0.0.23': {}
 
