@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Built on the newest `@rljson` packages
+
+- `@rljson/validate` is the newest
+  releases, all on `@rljson/rljson` 0.0.92, so an application that uses
+  this package gets one copy of each.
+- `pnpm run lint` type-checks first (`tsc --noEmit`): a type error fails
+  the lint, and with it the commit check.
+
 ### Who caused a change: history context, short user IDs, history index
 
 - **`Db` writes a history context.** The `context` of a `Db`, or the
