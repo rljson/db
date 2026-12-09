@@ -2,9 +2,10 @@
 // Copyright (c) 2025 Rljson
 //
 // Use of this source code is governed by terms that can be
-import { hsh, rmhsh } from '@rljson/hash';
-import { Json, JsonValue } from '@rljson/json';
 // found in the LICENSE file in the root of this package.
+
+import { hsh } from '@rljson/hash';
+import { Json, JsonValue } from '@rljson/json';
 import {
   ComponentRef,
   InsertCommand,
@@ -12,6 +13,7 @@ import {
   Layer,
   LayerRef,
   LayersTable,
+  mergeLayer,
   Ref,
   Rljson,
   SliceId,
@@ -195,6 +197,15 @@ export class LayerController<N extends string, C extends Layer>
     return controller;
   }
 
+  /**
+   * Resolves a layer along its `base` chain.
+   *
+   * `add` holds the assignments of the layer: those of its bases, merged
+   * with `mergeLayer`. `sliceIds` holds the slice ids of the layer: its own
+   * slice ids row, resolved along that row's `base` chain.
+   * @param layer - The layer to resolve
+   * @returns The assignments and the slice ids of the layer
+   */
   async resolveBaseLayer(layer: Layer): Promise<{
     add: Record<string, string>;
     sliceIds: SliceId[];
@@ -207,11 +218,9 @@ export class LayerController<N extends string, C extends Layer>
       }
     }
 
-    const add = new Map<string, string>();
-    const sliceIds: Set<SliceId> = new Set<SliceId>();
-
+    // Resolve the assignments of the base layers first
+    let baseAdd: Record<string, string> = {};
     if (!!layer.base) {
-      // Get base layer first
       const baseLayer = await this.get(layer.base);
 
       /* v8 ignore next -- @preserve */
@@ -225,55 +234,11 @@ export class LayerController<N extends string, C extends Layer>
         );
       }
 
-      // Get base layer chained layers recursively
-      const baseLayerData = rmhsh(baseLayer[this._tableKey]._data[0]) as Layer;
-      const baseLayerResolved = await this.resolveBaseLayer(baseLayerData);
-
-      // Merge base layer's add components
-      for (const [sliceId, compRef] of Object.entries(baseLayerResolved.add)) {
-        /* v8 ignore next -- @preserve */
-        if (sliceId.startsWith('_')) continue;
-
-        add.set(sliceId, compRef);
-      }
-
-      // Merge base layer's sliceIds
-      for (const sliceId of baseLayerResolved.sliceIds) {
-        sliceIds.add(sliceId);
-      }
-
-      // Get sliceIds from base layer's sliceIds
-      const baseLayerSliceIdsTable = baseLayerData.sliceIdsTable;
-      const baseLayerSliceIdsRow = baseLayerData.sliceIdsTableRow;
-
-      // Get sliceIds from base layer's sliceIds table
-      const {
-        [baseLayerSliceIdsTable]: { _data: baseLayerSliceIds },
-      } = await this._core.readRow(
-        baseLayerSliceIdsTable,
-        baseLayerSliceIdsRow,
-      );
-
-      // Resolve base layer sliceIds recursively
-      for (const sIds of baseLayerSliceIds as SliceIds[]) {
-        //Resolve base SliceIds
-        const sliceIdController = this._sliceIdController(
-          baseLayerSliceIdsTable,
-        );
-        const resolvedSliceIds =
-          await sliceIdController.resolveBaseSliceIds(sIds);
-
-        // Merge resolved sliceIds
-        for (const sId of resolvedSliceIds.add) {
-          /* v8 ignore next -- @preserve */
-          if (sId.startsWith('_')) continue;
-
-          sliceIds.add(sId);
-        }
-      }
+      const baseLayerData = baseLayer[this._tableKey]._data[0] as Layer;
+      baseAdd = (await this.resolveBaseLayer(baseLayerData)).add;
     }
 
-    // Get sliceIds from current layer's sliceIds table
+    // The slice ids of the layer are those of its own slice ids row
     const {
       [layer.sliceIdsTable]: { _data: layerSliceIds },
     } = await this._core.readRow(layer.sliceIdsTable, layer.sliceIdsTableRow);
@@ -291,41 +256,13 @@ export class LayerController<N extends string, C extends Layer>
       );
     }
 
-    const layerSliceId = layerSliceIds[0] as SliceIds;
-
-    for (const sId of layerSliceId.add) {
-      /* v8 ignore next -- @preserve */
-      if (sId.startsWith('_')) continue;
-
-      sliceIds.add(sId);
-    }
-
-    /* v8 ignore next -- @preserve */
-    if (!!layerSliceId.remove)
-      for (const sId of Object.keys(layerSliceId.remove)) {
-        if (sliceIds.has(sId)) {
-          sliceIds.delete(sId);
-        }
-      }
-
-    for (const [sliceId, compRef] of Object.entries(layer.add)) {
-      if (sliceId.startsWith('_')) continue;
-
-      add.set(sliceId, compRef);
-    }
-
-    // Remove sliceIds that are both in add and remove
-    /* v8 ignore next -- @preserve */
-    if (!!layer.remove)
-      for (const sliceId of Object.keys(layer.remove)) {
-        if (add.has(sliceId)) {
-          add.delete(sliceId);
-        }
-      }
+    const { add: sliceIds } = await this._sliceIdController(
+      layer.sliceIdsTable,
+    ).resolveBaseSliceIds(layerSliceIds[0] as SliceIds);
 
     const result = {
-      add: Object.fromEntries(add),
-      sliceIds: Array.from(sliceIds),
+      add: mergeLayer(baseAdd, layer),
+      sliceIds,
     };
 
     if (layerHash) {

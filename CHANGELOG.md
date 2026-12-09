@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+### `resolveBaseLayer` follows both base chains
+
+- **Removed slice ids are dropped.** `LayerController.resolveBaseLayer` read
+  `SliceIds.remove`, a list, as a record, so it kept every slice id a slice
+  ids row removed.
+- **The slice ids row of a layer is resolved along its own `base` chain.**
+  Before, a layer only got the `add` of its slice ids row, without the
+  slice ids of that row's bases.
+- The slice ids of a layer are now those of its own slice ids row, resolved;
+  the assignments are merged with `mergeLayer` of `@rljson/rljson`. Tests
+  build and resolve chains of layers and slice ids rows.
+
 ### Built on the newest `@rljson` packages
 
 - `@rljson/validate` is the newest
