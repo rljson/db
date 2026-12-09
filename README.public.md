@@ -660,6 +660,39 @@ head walks only the rows it adds (`maxRemembered`, default 1 000 000, bounds
 that memory). A ref whose row is in no table comes back as `[{ hash: ref }]`.
 A table the store lacks or cannot read counts as lacking its rows.
 
+### Derive Rows
+
+The derive functions write a row against its predecessor, so the derived row
+stores only the difference. Both rows are read from one store; the result is
+the ref of the derived row and the rows it created, which resolve to the same
+data as `next`:
+
+- `deriveSliceIds` writes `base`, the added and the removed slice ids
+- `deriveLayer` writes `base`, `add` for new and changed assignments and
+  `remove` for dropped ones, and derives the layer's slice ids row as well
+- `deriveCake` derives the slice ids row first, then every layer the
+  predecessor has, and checks that each layer on the cake's slice ids row
+  assigns exactly these slice ids
+- `deriveComponent` takes rows of any table: it derives cakes, layers and
+  slice ids, and for a component it follows the reference columns, calling
+  itself for each changed child. In a list of references, a new entry is
+  paired with the old entry a revision row names as its `predecessor`
+
+An unchanged child (the same ref on both sides) is taken over as it is. A row
+that means the same as its predecessor returns the predecessor's ref. A row
+that cannot be derived — another content type, other tables, or no
+predecessor — is taken over and travels whole.
+
+```typescript
+import { deriveComponent } from '@rljson/db';
+
+const { ref, rows } = await deriveComponent(io, 'catalogs', previous, next);
+await io.write({ data: rows }); // ref now resolves to the data of next
+```
+
+`Derivation` runs several derivations with one memory of the pairs it
+derived, so each pair is derived once.
+
 ### Real-Time Notifications
 
 Register callbacks for data changes:

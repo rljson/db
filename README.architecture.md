@@ -679,6 +679,19 @@ of the table the history belongs to, so that one type is special-cased. A walk
 that finds nothing missing adds every visited hash to a set of complete
 subtrees; one that finds rows missing remembers nothing.
 
+## Derive
+
+`Derivation` (`src/derive.ts`) reads straight from one Io, like `MissingRows`,
+and resolves chains itself with `mergeSliceIds` and `mergeLayer` of
+`@rljson/rljson`. It is not built on `Join`: the join reads one cake and
+applies edits, it does not compare two. Each pair `(type, table, previous,
+next)` is derived once; the promise is memorised, so the same pair reached
+twice, e.g. a slice ids row shared by the layers of a cake, gives the same
+derived row. Created rows are hashed with `hip` and kept by table; `_row` reads
+them before the store, so derived rows can be derived further in the same run.
+`deriveSliceIds`, `deriveLayer`, `deriveCake` and `deriveComponent` each run a
+new `Derivation` and return its ref and rows.
+
 ## Join System
 
 The Join system provides SQL-like operations on query results.

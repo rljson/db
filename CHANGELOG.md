@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+### Derive rows against their predecessors
+
+- **`deriveSliceIds`, `deriveLayer`, `deriveCake`, `deriveComponent`**
+  write a row against its predecessor, so it stores only the difference,
+  and return its ref and the rows created. The derived rows resolve to the
+  same data as the new row.
+- **`deriveComponent`** takes rows of any table: it derives cakes, layers
+  and slice ids, follows the reference columns of components, calls itself
+  for changed children and pairs the entries of reference lists through the
+  `predecessor` of revision rows. Unchanged children are taken over.
+- **`deriveCake`** checks that each layer on the slice ids row of the cake
+  assigns exactly its slice ids.
+- **`Derivation`** runs several derivations and derives each pair once.
+
 ### `resolveBaseLayer` follows both base chains
 
 - **Removed slice ids are dropped.** `LayerController.resolveBaseLayer` read

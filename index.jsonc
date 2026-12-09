@@ -9,7 +9,7 @@
   "name": "@rljson/db",
 
   // 1-2 sentence summary about this repo.
-  "summary": "High-level database on an Io: get/insert by route over components, trees, cakes, layers, sliceIds; insert history, time travel, Join, multi-edits, edit chains. Connector: client side of the sync protocol. MissingRows: the rows under a ref a store lacks. DbEvents: one event model, hooks before reads/writes (allow, refuse, filter), observers after writes and inserts (Notify). History context: who caused a change on every history row, UserIds (short user IDs), HistoryIndex (who changed what when).",
+  "summary": "High-level database on an Io: get/insert by route over components, trees, cakes, layers, sliceIds; insert history, time travel, Join, multi-edits, edit chains. Connector: client side of the sync protocol. MissingRows: the rows under a ref a store lacks. deriveComponent/Cake/Layer/SliceIds: rows against their predecessors, only the difference. DbEvents: one event model, hooks before reads/writes (allow, refuse, filter), observers after writes and inserts (Notify). History context: who caused a change on every history row, UserIds (short user IDs), HistoryIndex (who changed what when).",
 
   // 1-3 bullet points: the problem space.
   "domain": [
@@ -26,7 +26,7 @@
   "interfaces": {
     // "<repo-a>": "why / API"
     "uses": {
-      "rljson": "routes, table types, HistoryContext + historyContextColumns/Of, users table config, Connector wire types (ConnectorPayload incl. ctx, SyncConfig), syncEvents, Validate/BaseValidator on import",
+      "rljson": "routes, table types, HistoryContext + historyContextColumns/Of, users table config, Connector wire types (ConnectorPayload incl. ctx, SyncConfig), syncEvents, Validate/BaseValidator on import, mergeLayer/mergeSliceIds to resolve base chains",
       "io": "Io, IoMem: storage, wrapped by EventIo; Socket: Connector transport",
       "hash": "hip/hsh/rmhsh: rows, inserts, edits, rehash of filtered tables",
       "json": "Json types, equals, merge",
