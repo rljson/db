@@ -9,7 +9,7 @@
   "name": "@rljson/db",
 
   // 1-2 sentence summary about this repo.
-  "summary": "High-level database on an Io: get/insert by route over components, trees, cakes, layers, sliceIds; insert history, time travel, Join, multi-edits, edit chains. Connector: client side of the sync protocol. MissingRows: the rows under a ref a store lacks. deriveComponent/Cake/Layer/SliceIds: rows against their predecessors, only the difference. DbEvents: one event model, hooks before reads/writes (allow, refuse, filter), observers after writes and inserts (Notify). History context: who caused a change on every history row, UserIds (short user IDs), HistoryIndex (who changed what when).",
+  "summary": "High-level database on an Io: get/insert by route over components, trees, cakes, layers, sliceIds; insert history, time travel, Join, multi-edits, edit chains. Connector: client side of the sync protocol. MissingRows: the rows under a ref a store lacks. rowsBetween: the rows under one ref not under another. deriveComponent/Cake/Layer/SliceIds: rows against their predecessors, only the difference. DbEvents: one event model, hooks before reads/writes (allow, refuse, filter), observers after writes and inserts (Notify). History context: who caused a change on every history row, UserIds (short user IDs), HistoryIndex (who changed what when).",
 
   // 1-3 bullet points: the problem space.
   "domain": [

@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Rows between two refs
+
+- **`rowsBetween(io, next, previous)`** and **`RowsBetween`** return the rows
+  under `next` that are not under `previous`, by table. The walk stops at
+  every row `previous` has. A ref in no table, or a row the store lacks under
+  `next`, throws.
+- `MissingRows` and `RowsBetween` share one walk (`src/row-walk.ts`);
+  `MissingRows` behaves as before.
+
 ### Derive rows against their predecessors
 
 - **`deriveSliceIds`, `deriveLayer`, `deriveCake`, `deriveComponent`**

@@ -660,6 +660,24 @@ head walks only the rows it adds (`maxRemembered`, default 1 000 000, bounds
 that memory). A ref whose row is in no table comes back as `[{ hash: ref }]`.
 A table the store lacks or cannot read counts as lacking its rows.
 
+### Rows Between Two Refs
+
+`rowsBetween` returns the rows under a ref that are not under another ref,
+read from one store. It walks the rows under `previous` first, then walks
+`next` and stops at every row `previous` has, so a subtree both share is not
+entered. The rows are followed as `MissingRows` follows them. Without
+`previous`, every row under `next` is returned.
+
+```typescript
+import { rowsBetween } from '@rljson/db';
+
+const rows = await rowsBetween(localIo, next, previous); // Rljson by table
+```
+
+Both refs are located in any table, a prefix before the last `:` allowed. A
+ref in no table throws; so does a row the store lacks under `next`. Rows the
+store lacks under `previous` are ignored.
+
 ### Derive Rows
 
 The derive functions write a row against its predecessor, so the derived row

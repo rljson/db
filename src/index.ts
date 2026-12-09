@@ -67,6 +67,7 @@ export {
 } from './derive.ts';
 export type { Derived } from './derive.ts';
 export { MissingRows } from './missing-rows.ts';
+export { RowsBetween, rowsBetween } from './rows-between.ts';
 export type { MissingRow, MissingRowsOptions } from './missing-rows.ts';
 export {
   exampleEditActionColumnSelection,

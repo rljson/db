@@ -679,6 +679,15 @@ of the table the history belongs to, so that one type is special-cased. A walk
 that finds nothing missing adds every visited hash to a set of complete
 subtrees; one that finds rows missing remembers nothing.
 
+## Rows Between Two Refs
+
+`RowsBetween` (`src/rows-between.ts`) and `MissingRows` share the walk in
+`src/row-walk.ts`: locating a ref, reading rows by hash straight from the Io,
+and the references of a row by content type and `ColumnCfg.ref`. It walks
+`previous` completely into a set of hashes, then walks `next` breadth first
+with that set as already visited. Walking `previous` costs one read per table
+and level; the set holds one hash per row under it.
+
 ## Derive
 
 `Derivation` (`src/derive.ts`) reads straight from one Io, like `MissingRows`,
