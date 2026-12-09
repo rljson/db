@@ -35,7 +35,8 @@
 
     // "<repo-b>": "why / API"
     "usedBy": {
-      "server": "Db, DbEvents (server.db, ioFor per client), Connector, stateBeaconEvent, MissingRows",
+      "server": "Db, DbEvents (server.db, ioFor per client, beforeWrite for the upload guard), Connector, stateBeaconEvent, MissingRows (held reports, upload gate)",
+      "uploader": "deriveComponent, rowsBetween, MissingRows: derive against the predecessor, plan, read it down",
       "fs-agent": "Db, Connector, trees (insertTrees), stateBeaconEvent",
       "mongo-agent": "Db, MultiEditManager; Connector subset (EditSyncConnector)",
       "cos-one-client": "Db, Connector",

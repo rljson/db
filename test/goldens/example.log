@@ -6,7 +6,7 @@ Get the tables
 revisions, table, tableCfgs
 Dump the database
 {
-  "_hash": "-xZM-_Xsz2vetSYzDLVQKt",
+  "_hash": "pXg8jGSeRPtY9KEbDxLage",
   "tableCfgs": {
     "_type": "tableCfgs",
     "_data": [
@@ -58,9 +58,16 @@ Dump the database
             "titleShort": "ID",
             "titleLong": "Revision ID",
             "_hash": "gwBBBa7SXFx2Zfz00JYdCR"
+          },
+          {
+            "key": "version",
+            "type": "number",
+            "titleShort": "Version",
+            "titleLong": "Version of the Successor",
+            "_hash": "F9IWPhjhxgiykuTKT1PQcQ"
           }
         ],
-        "_hash": "KFWwSAaR3bnqCwesHeAN4k"
+        "_hash": "3jMNQF8AdmNf70p5EzERqL"
       },
       {
         "_hash": "jERNpYntKnsV66yxoS2xOg",
@@ -205,13 +212,13 @@ Dump the database
       }
     ],
     "_tableCfg": "jERNpYntKnsV66yxoS2xOg",
-    "_hash": "WdCjeuHN129TC9bCxRMwQn"
+    "_hash": "Ct5PpgfUjJnl2NW88faJHE"
   },
   "revisions": {
     "_type": "revisions",
     "_data": [],
-    "_tableCfg": "KFWwSAaR3bnqCwesHeAN4k",
-    "_hash": "n0CtU753RpXZnGRTftbONY"
+    "_tableCfg": "3jMNQF8AdmNf70p5EzERqL",
+    "_hash": "aXp4WQaNnKVO9n3bRHXgin"
   },
   "table": {
     "_type": "components",
