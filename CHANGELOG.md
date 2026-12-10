@@ -20,8 +20,9 @@
 - **`deriveComponent`** takes rows of any table: it derives cakes, layers
   and slice ids, follows the reference columns of components, calls itself
   for changed children and pairs the entries of reference lists by the slice
-  id a layer assigns them, or else through the `predecessor` of revision
-  rows. Unchanged children are taken over.
+  ids an entry names itself (`{ ref, sliceIds }`), by the slice id a layer
+  assigns them, or else through the `predecessor` of revision rows.
+  Unchanged children are taken over.
 - **`deriveCake`** checks that each layer on the slice ids row of the cake
   assigns exactly its slice ids.
 - **`Derivation`** runs several derivations and derives each pair once.
@@ -85,6 +86,7 @@
   cache of `Db` and the row caches of `Core` are bypassed, so every read
   passes the hooks. `Core` takes `{ bypassRowCache }`.
 - `Notify`, `NotifyCallback` and `DbOptions` are exported.
+
 ### `MissingRows`: the rows under a ref a store lacks
 
 - **New class `MissingRows`:** `of(ref, limit?)` lists the rows under a ref

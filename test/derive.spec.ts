@@ -752,6 +752,59 @@ describe('deriveComponent', () => {
       expect(row.dealersRef[0]).not.toBe(ref(dealer2026));
     });
 
+    it('derives the entry that names the same slice ids itself', async () => {
+      // No layer and no revision: the entries carry their slice ids
+      const [a, b] = await write('networks', [
+        {
+          name: 'N',
+          dealersRef: [
+            { ref: ref(other), sliceIds: ['munich'] },
+            { ref: ref(dealer2025), sliceIds: ['berlin'] },
+          ],
+        },
+        {
+          name: 'N',
+          dealersRef: [{ ref: ref(dealer2026), sliceIds: ['berlin'] }],
+        },
+      ]);
+
+      const derived = await deriveComponent(io, 'networks', ref(a), ref(b));
+      const row = derived.rows.networks._data[0] as {
+        dealersRef: { ref: string; sliceIds: string[] }[];
+      };
+      await store(derived.rows);
+      const dealer = await rowOf<{ pricesRef: string }>(
+        'dealers',
+        row.dealersRef[0]!.ref,
+      );
+      const prices = await rowOf<Layer>('priceLayers', dealer.pricesRef);
+
+      expect(row.dealersRef[0]!.sliceIds).toEqual(['berlin']);
+      expect(row.dealersRef[0]!.ref).not.toBe(ref(dealer2026));
+      expect(prices.base).toBe(ref(prices2025));
+    });
+
+    it('ignores slice ids that are not a list of strings', async () => {
+      const [a, b] = await write('networks', [
+        {
+          name: 'N',
+          dealersRef: [
+            { ref: ref(dealer2025), sliceIds: 'berlin' },
+            { ref: 7, sliceIds: ['berlin'] },
+            { ref: ref(other), sliceIds: [1] },
+          ],
+        },
+        {
+          name: 'N',
+          dealersRef: [{ ref: ref(dealer2026), sliceIds: ['berlin', 2] }],
+        },
+      ]);
+
+      const derived = await deriveComponent(io, 'networks', ref(a), ref(b));
+
+      expect(derived.rows).toEqual({});
+    });
+
     it('takes an entry over whose slice ids are new', async () => {
       await write('dealerLayers', [
         layer({ berlin: ref(dealer2025) }),

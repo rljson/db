@@ -34,7 +34,7 @@ const db = new Db(io);
 // Create a table
 const tableCfg = createComponentsTableCfg('users', [
   { key: 'name', type: 'string' },
-  { key: 'email', type: 'string' }
+  { key: 'email', type: 'string' },
 ]);
 await db.core.createTableWithInsertHistory(tableCfg);
 
@@ -42,10 +42,8 @@ await db.core.createTableWithInsertHistory(tableCfg);
 await db.core.import({
   users: {
     _type: 'components',
-    _data: [
-      { name: 'Alice', email: 'alice@example.com', _hash: '...' }
-    ]
-  }
+    _data: [{ name: 'Alice', email: 'alice@example.com', _hash: '...' }],
+  },
 });
 
 // Query data
@@ -98,16 +96,16 @@ Example:
 
 ```typescript
 // Simple route
-Route.fromFlat('users')
+Route.fromFlat('users');
 
 // With hash reference
-Route.fromFlat('users@abc123')
+Route.fromFlat('users@abc123');
 
 // Nested relationship
-Route.fromFlat('projects/tasks')
+Route.fromFlat('projects/tasks');
 
 // Complex navigation
-Route.fromFlat('projects@hash1/tasks@hash2')
+Route.fromFlat('projects@hash1/tasks@hash2');
 ```
 
 ## Data Types
@@ -137,7 +135,7 @@ const component = {
   name: 'Alice',
   email: 'alice@example.com',
   role: 'admin',
-  _hash: '...'
+  _hash: '...',
 };
 ```
 
@@ -154,7 +152,7 @@ Hierarchical structures where each node has:
 ```typescript
 type Tree = {
   id: string;
-  children: string[];  // Hash references
+  children: string[]; // Hash references
   meta: Json;
   isParent: boolean;
   _hash: string;
@@ -181,7 +179,7 @@ const tree = {
   children: ['childHash1', 'childHash2'],
   meta: { name: 'Root Node' },
   isParent: true,
-  _hash: '...'
+  _hash: '...',
 };
 
 // Single node query (efficient)
@@ -199,7 +197,7 @@ Multi-dimensional data cubes with slicing capabilities.
 type Cake = {
   sliceIdsTable: string;
   sliceIdsRow: string;
-  layers: Record<string, string>;  // layerTable -> layerRef
+  layers: Record<string, string>; // layerTable -> layerRef
   _hash: string;
 };
 ```
@@ -219,9 +217,9 @@ const cake = {
   sliceIdsRow: 'production',
   layers: {
     configLayer: 'layerHash1',
-    settingsLayer: 'layerHash2'
+    settingsLayer: 'layerHash2',
   },
-  _hash: '...'
+  _hash: '...',
 };
 ```
 
@@ -231,7 +229,7 @@ Composable data layers with inheritance and dimension filtering.
 
 ```typescript
 type Layer = {
-  base?: string;                  // Base layer hash
+  base?: string; // Base layer hash
   sliceIdsTable: string;
   sliceIdsTableRow: string;
   componentsTable: string;
@@ -254,7 +252,7 @@ const layer = {
   sliceIdsTable: 'environments',
   sliceIdsTableRow: 'staging',
   componentsTable: 'settings',
-  _hash: '...'
+  _hash: '...',
 };
 ```
 
@@ -263,7 +261,7 @@ const layer = {
 Dimension identifiers for cakes and layers. Enable multi-dimensional data organization.
 
 ```typescript
-type SliceId = string;  // e.g., 'production', 'staging', 'featureA'
+type SliceId = string; // e.g., 'production', 'staging', 'featureA'
 ```
 
 ## Querying Data
@@ -274,15 +272,15 @@ type SliceId = string;  // e.g., 'production', 'staging', 'featureA'
 // Get all records from a table
 const route = Route.fromFlat('users');
 const result = await db.get(route, {});
-console.log(result.rljson.users._data);  // All users
+console.log(result.rljson.users._data); // All users
 
 // Query by hash
 const result = await db.get(route, { _hash: 'specific-hash' });
-console.log(result.rljson.users._data[0]);  // Single user
+console.log(result.rljson.users._data[0]); // Single user
 
 // Query by field values
 const result = await db.get(route, { role: 'admin' });
-console.log(result.rljson.users._data);  // All admin users
+console.log(result.rljson.users._data); // All admin users
 ```
 
 ### Nested Queries
@@ -292,7 +290,7 @@ console.log(result.rljson.users._data);  // All admin users
 const route = Route.fromFlat('projects/tasks');
 const result = await db.get(route, {
   projects: { status: 'active' },
-  tasks: { priority: 'high' }
+  tasks: { priority: 'high' },
 });
 
 // Result contains both projects and their related tasks
@@ -326,9 +324,9 @@ All queries return a `Container` object with three views of the data:
 
 ```typescript
 type Container = {
-  rljson: Rljson;      // Table data indexed by table name
-  tree: Json;          // Hierarchical representation
-  cell: Cell[];        // Path-value pairs for modifications
+  rljson: Rljson; // Table data indexed by table name
+  tree: Json; // Hierarchical representation
+  cell: Cell[]; // Path-value pairs for modifications
 };
 
 type Cell = {
@@ -351,7 +349,7 @@ console.log(rljson.users._data);
 console.log(tree.users[0].name);
 
 // Cell view - Path-based for mutations
-console.log(cell[0].path);  // ['users', 0, 'name']
+console.log(cell[0].path); // ['users', 0, 'name']
 console.log(cell[0].value); // 'Alice'
 ```
 
@@ -380,12 +378,12 @@ isolated.profile.settings.notifications = true;
 // 4. Inject changes back
 inject(isolated, path, {
   theme: 'dark',
-  notifications: true
+  notifications: true,
 });
 
 // 5. Insert into database
 const results = await db.insert(route, isolated);
-console.log(results);  // InsertHistoryRow[]
+console.log(results); // InsertHistoryRow[]
 ```
 
 ### Direct Import
@@ -398,9 +396,9 @@ await db.core.import({
     _type: 'components',
     _data: [
       { name: 'Alice', email: 'alice@example.com', _hash: 'hash1' },
-      { name: 'Bob', email: 'bob@example.com', _hash: 'hash2' }
-    ]
-  }
+      { name: 'Bob', email: 'bob@example.com', _hash: 'hash2' },
+    ],
+  },
 });
 ```
 
@@ -429,7 +427,7 @@ Every insert creates a history entry with timestamps and references:
 // Get insert history for a table
 const history = await db.getInsertHistory('users', {
   sorted: true,
-  ascending: false  // Most recent first
+  ascending: false, // Most recent first
 });
 
 console.log(history.usersInsertHistory._data);
@@ -508,15 +506,15 @@ Query historical versions using timeIds:
 // Query specific version by timeId
 const route = Route.fromFlat(`users@ABC123:20260126T150000Z`);
 const historicData = await db.get(route);
-console.log(historicData.rljson.users._data);  // Data as it was at that time
+console.log(historicData.rljson.users._data); // Data as it was at that time
 
 // Get all timeIds for a specific hash
 const timeIds = await db.getTimeIdsForRef('users', 'hash1');
-console.log(timeIds);  // ['timeId1', 'timeId2', ...]
+console.log(timeIds); // ['timeId1', 'timeId2', ...]
 
 // Get data hash for a specific timeId
 const ref = await db.getRefOfTimeId('users', 'ABC123:20260126T150000Z');
-console.log(ref);  // 'hash1'
+console.log(ref); // 'hash1'
 ```
 
 ## Advanced Features
@@ -533,29 +531,20 @@ const { rljson, tree, cell } = await db.get(route, where);
 const join = new Join({ rljson, tree, cell });
 
 // Apply column selection
-const selection = new ColumnSelection(
-  route,
-  [
-    { key: 'name', type: 'include' },
-    { key: 'email', type: 'include' }
-  ]
-);
+const selection = new ColumnSelection(route, [
+  { key: 'name', type: 'include' },
+  { key: 'email', type: 'include' },
+]);
 join.select(selection);
 
 // Apply row filtering
-const filter = new RowFilter(
-  route,
-  {
-    age: { gt: 25 }  // Greater than 25
-  }
-);
+const filter = new RowFilter(route, {
+  age: { gt: 25 }, // Greater than 25
+});
 join.filter(filter);
 
 // Apply sorting
-const sort = new RowSort(
-  route,
-  [{ key: 'name', direction: 'asc' }]
-);
+const sort = new RowSort(route, [{ key: 'name', direction: 'asc' }]);
 join.sort(sort);
 
 // Get transformed results
@@ -581,13 +570,13 @@ await manager.multiEdit(async (head) => {
   // Edit 1: Update column selection
   await head.edit({
     type: 'columnSelection',
-    params: { columns: ['name', 'email'] }
+    params: { columns: ['name', 'email'] },
   });
 
   // Edit 2: Apply filter
   await head.edit({
     type: 'rowFilter',
-    params: { age: { gt: 18 } }
+    params: { age: { gt: 18 } },
   });
 
   return head;
@@ -694,9 +683,10 @@ data as `next`:
 - `deriveComponent` takes rows of any table: it derives cakes, layers and
   slice ids, and for a component it follows the reference columns, calling
   itself for each changed child. In a list of references, a new entry is
-  paired with the old entry a layer assigns to the same slice id, or else
-  with the old entry a revision row names as its `predecessor`; revision
-  rows are optional
+  paired with the old entry that names the same slice ids itself
+  (`{ ref, sliceIds }`), with the old entry a layer assigns to the same slice
+  id, or else with the old entry a revision row names as its `predecessor`;
+  revision rows are optional
 
 An unchanged child (the same ref on both sides) is taken over as it is. A row
 that means the same as its predecessor returns the predecessor's ref. A row
@@ -825,13 +815,13 @@ All data is immutable - never modify in place:
 ```typescript
 // ❌ WRONG - Modifying data directly
 const { rljson } = await db.get(route, {});
-rljson.users._data[0].name = 'Changed';  // This won't persist!
+rljson.users._data[0].name = 'Changed'; // This won't persist!
 
 // ✅ CORRECT - Use isolate/inject pattern
 const { tree, cell } = await db.get(route, {});
 const isolated = isolate(tree, cell[0].path);
 isolated.name = 'Changed';
-await db.insert(route, isolated);  // Creates new version
+await db.insert(route, isolated); // Creates new version
 ```
 
 ### 2. Tree Query Optimization
@@ -862,7 +852,7 @@ const batchSize = 100;
 for (let i = 0; i < data.length; i += batchSize) {
   const batch = data.slice(i, i + batchSize);
   await db.core.import({
-    users: { _type: 'components', _data: batch }
+    users: { _type: 'components', _data: batch },
   });
 }
 ```
@@ -890,7 +880,7 @@ import type { Component, Tree, Cake, Layer } from '@rljson/rljson';
 const user: Component = {
   name: 'Alice',
   email: 'alice@example.com',
-  _hash: '...'
+  _hash: '...',
 };
 
 // Type-safe tree
@@ -899,7 +889,7 @@ const tree: Tree = {
   children: [],
   meta: { name: 'Root' },
   isParent: false,
-  _hash: '...'
+  _hash: '...',
 };
 ```
 
@@ -1323,8 +1313,8 @@ The `Db` class detects DAG branch conflicts in the InsertHistory and notifies re
 // Check whether a table's InsertHistory has diverged
 const conflict = await db.detectDagBranch('cars');
 if (conflict) {
-  console.log(conflict.table);    // 'cars'
-  console.log(conflict.type);     // 'dagBranch'
+  console.log(conflict.table); // 'cars'
+  console.log(conflict.type); // 'dagBranch'
   console.log(conflict.branches); // ['17000…:AbCd', '17000…:EfGh']
 }
 // Returns null when the history is linear (no conflict)

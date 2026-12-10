@@ -225,8 +225,9 @@ export class Derivation {
    * point. Cakes, layers and slice ids are derived. A component follows its
    * reference columns and derives each changed child against the child it
    * replaces; in a list of references, a child is paired with the old entry
-   * a layer assigns to the same slice id, or else with the entry a revision
-   * row names as its predecessor. A child without either is taken over.
+   * that names the same slice ids itself, with the old entry a layer assigns
+   * to the same slice id, or else with the entry a revision row names as its
+   * predecessor. A child without any of them is taken over.
    * @param table - The table of both rows
    * @param previous - The ref of the predecessor
    * @param next - The ref of the new row
@@ -311,6 +312,7 @@ export class Derivation {
           continue;
         }
         const old =
+          sameSliceIdsIn(entry, olds) ??
           (await this._sameSliceIdIn(table, ref, oldRefs)) ??
           (await this._predecessorIn(table, ref, oldRefs));
         const derived =
@@ -605,6 +607,39 @@ const hashRow = (row: Json): Row =>
  * @param entry - The entry
  * @returns The ref, or undefined
  */
+/**
+ * The slice ids an entry of a list names next to its ref, as in
+ * `{ ref, sliceIds }`.
+ * @param entry - The entry
+ * @returns The slice ids, empty for an entry without
+ */
+const sliceIdsOf = (entry: unknown): string[] => {
+  const sliceIds =
+    entry !== null && typeof entry === 'object'
+      ? (entry as { sliceIds?: unknown }).sliceIds
+      : undefined;
+  return Array.isArray(sliceIds)
+    ? sliceIds.filter((id): id is string => typeof id === 'string')
+    : [];
+};
+
+/**
+ * The ref of the old entry that names a slice id the new entry names too:
+ * an entry like `{ ref, sliceIds }` carries its identity itself.
+ * @param entry - The new entry
+ * @param olds - The entries of the old list
+ * @returns The ref of the old entry, or undefined
+ */
+const sameSliceIdsIn = (entry: unknown, olds: unknown[]): Ref | undefined => {
+  const own = new Set(sliceIdsOf(entry));
+  if (own.size === 0) return undefined;
+  for (const old of olds) {
+    const ref = refOf(old);
+    if (isRef(ref) && sliceIdsOf(old).some((id) => own.has(id))) return ref;
+  }
+  return undefined;
+};
+
 const refOf = (entry: unknown): unknown =>
   entry !== null && typeof entry === 'object'
     ? (entry as { ref?: unknown }).ref

@@ -93,13 +93,27 @@ The main entry point providing high-level query and mutation operations.
 
 ```typescript
 class Db {
-  async get(route, where, filter?, sliceIds?, options?): Promise<ContainerWithControllers>
-  async insert(route, data, origin?, refs?): Promise<InsertHistoryRow[]>
-  async getInsertHistory(table, options?): Promise<InsertHistoryTable>
+  async get(
+    route,
+    where,
+    filter?,
+    sliceIds?,
+    options?,
+  ): Promise<ContainerWithControllers>;
+  async insert(route, data, origin?, refs?): Promise<InsertHistoryRow[]>;
+  async getInsertHistory(table, options?): Promise<InsertHistoryTable>;
   // ... internal methods
-  async _get(route, where, controllers, filter, sliceIds, routeAccumulator, options)
-  async _getReferenceOfRouteSegment(segment): Promise<string>
-  async _resolveSliceIds(table, row): Promise<SliceId[]>
+  async _get(
+    route,
+    where,
+    controllers,
+    filter,
+    sliceIds,
+    routeAccumulator,
+    options,
+  );
+  async _getReferenceOfRouteSegment(segment): Promise<string>;
+  async _resolveSliceIds(table, row): Promise<SliceId[]>;
 }
 ```
 
@@ -107,16 +121,16 @@ class Db {
 
 ```typescript
 type Container = {
-  rljson: Rljson;      // Table data indexed by table name
-  tree: Json;          // Hierarchical representation
-  cell: Cell[];        // Path-value pairs for modifications
+  rljson: Rljson; // Table data indexed by table name
+  tree: Json; // Hierarchical representation
+  cell: Cell[]; // Path-value pairs for modifications
 };
 
 type Cell = {
-  route: Route;        // Full route to this cell
-  value: JsonValue;    // Current value
-  row: JsonValue;      // Parent row data
-  path: Array<Array<string | number>>;  // Path segments
+  route: Route; // Full route to this cell
+  value: JsonValue; // Current value
+  row: JsonValue; // Parent row data
+  path: Array<Array<string | number>>; // Path segments
 };
 ```
 
@@ -137,15 +151,15 @@ Low-level data management layer wrapping Io operations.
 
 ```typescript
 class Core {
-  async createTableWithInsertHistory(tableCfg): Promise<void>
-  async createTablesFromData(data): Promise<void>
-  async createTable(tableCfg): Promise<void>
-  async import(data): Promise<void>
-  async dump(): Promise<Rljson>
-  async dumpTable(table): Promise<Rljson>
-  async tables(): Promise<Tables>
-  async readRows(params): Promise<Rljson>
-  async write(params): Promise<void>
+  async createTableWithInsertHistory(tableCfg): Promise<void>;
+  async createTablesFromData(data): Promise<void>;
+  async createTable(tableCfg): Promise<void>;
+  async import(data): Promise<void>;
+  async dump(): Promise<Rljson>;
+  async dumpTable(table): Promise<Rljson>;
+  async tables(): Promise<Tables>;
+  async readRows(params): Promise<Rljson>;
+  async write(params): Promise<void>;
 }
 ```
 
@@ -157,12 +171,12 @@ Controllers abstract table-specific operations and provide a uniform interface.
 
 ```typescript
 abstract class Controller<N, R, T> {
-  abstract init(): Promise<void>
-  abstract get(where, filter?, path?): Promise<Rljson>
-  abstract insert(command, value, origin?, refs?): Promise<InsertHistoryRow[]>
-  abstract table(): Promise<T>
-  abstract tableCfg(): TableCfg
-  abstract getChildRefs(hash): Promise<Ref[]>
+  abstract init(): Promise<void>;
+  abstract get(where, filter?, path?): Promise<Rljson>;
+  abstract insert(command, value, origin?, refs?): Promise<InsertHistoryRow[]>;
+  abstract table(): Promise<T>;
+  abstract tableCfg(): TableCfg;
+  abstract getChildRefs(hash): Promise<Ref[]>;
 }
 ```
 
@@ -191,7 +205,11 @@ class TreeController extends Controller {
 
     // Expand children recursively
     for (const childRef of tree.children ?? []) {
-      const child = await this.get(childRef, undefined, treeRoute.deeper().flat);
+      const child = await this.get(
+        childRef,
+        undefined,
+        treeRoute.deeper().flat,
+      );
       children.push(...child[tableKey]._data);
     }
 
@@ -366,15 +384,15 @@ lives on the history rows only; the data rows and their hashes do not change.
 Measured with `IoMem`, 1000 inserts, 50 objects, 100 users
 (`test/history/history-cost.spec.ts`, one run on a developer machine):
 
-| What | Cost |
-| --- | --- |
-| Insert, without and with a user | about 0.05 to 0.08 ms both |
-| History row, without context / with user / with service context | 153 / 163 / 244 bytes |
-| Index build for 1000 changes | 5 ms |
-| `whoWrote`, `creatorOf` | about 0.1 µs |
-| `participantsOf` (40 changes) | about 0.4 µs |
-| `valueChanges` (40 changes) | about 0.3 ms |
-| The same participants by scanning the history | about 8 ms |
+| What                                                            | Cost                       |
+| --------------------------------------------------------------- | -------------------------- |
+| Insert, without and with a user                                 | about 0.05 to 0.08 ms both |
+| History row, without context / with user / with service context | 153 / 163 / 244 bytes      |
+| Index build for 1000 changes                                    | 5 ms                       |
+| `whoWrote`, `creatorOf`                                         | about 0.1 µs               |
+| `participantsOf` (40 changes)                                   | about 0.4 µs               |
+| `valueChanges` (40 changes)                                     | about 0.3 ms               |
+| The same participants by scanning the history                   | about 8 ms                 |
 
 ## Route Resolution
 
@@ -394,10 +412,10 @@ Routes define paths through related data. The route system supports:
 
 ```typescript
 type RouteSegment = {
-  tableKey: string;           // Table name
-  ref?: string;               // Hash or timeId
-  propertyKey?: string;       // For tree navigation
-  sliceIds?: SliceId[];       // Dimension filters
+  tableKey: string; // Table name
+  ref?: string; // Hash or timeId
+  propertyKey?: string; // For tree navigation
+  sliceIds?: SliceId[]; // Dimension filters
 };
 ```
 
@@ -440,8 +458,17 @@ former SHA-hash-of-deep-clone keys.
 
 ```typescript
 const cacheKey =
-  route.flat + '|' + JSON.stringify(where) + '|' + JSON.stringify(filter) +
-  '|' + sliceIds.join(',') + '|' + routeAccumulator.flat + '|' + optionBits;
+  route.flat +
+  '|' +
+  JSON.stringify(where) +
+  '|' +
+  JSON.stringify(filter) +
+  '|' +
+  sliceIds.join(',') +
+  '|' +
+  routeAccumulator.flat +
+  '|' +
+  optionBits;
 ```
 
 Caching is enabled when the route contains hash references (`@hash`) or
@@ -485,11 +512,11 @@ dumps the history per written row.
 
 ```typescript
 type Tree = {
-  id: string;              // Node identifier
-  children: string[];      // Hash references to child nodes
-  meta: Json;             // Node data
-  isParent: boolean;      // Has children flag
-  _hash: string;          // Content hash
+  id: string; // Node identifier
+  children: string[]; // Hash references to child nodes
+  meta: Json; // Node data
+  isParent: boolean; // Has children flag
+  _hash: string; // Content hash
 };
 ```
 
@@ -506,6 +533,7 @@ type Tree = {
 ### Tree INSERT and Root Node Creation
 
 **Problem**: The `treeFromObject` function (from `@rljson/rljson`) automatically creates an explicit root node with `id='root'`. During INSERT operations, if the tree object already represents an isolated subtree (e.g., from `isolate()`), this creates a double-root structure:
+
 - Auto-root (id='root') → User-root (id='root') → actual data nodes
 
 This causes navigation issues because `TreeController` stops at the first node matching `id='root'`.
@@ -699,7 +727,8 @@ twice, e.g. a slice ids row shared by the layers of a cake, gives the same
 derived row. Created rows are hashed with `hip` and kept by table; `_row` reads
 them before the store, so derived rows can be derived further in the same run.
 Entries of a list of references are paired by slice id first: the slice id is
-the identity of a row in Rljson, revision rows are optional. The layers whose
+the identity of a row in Rljson, revision rows are optional. An entry like
+`{ ref, sliceIds }` names its slice ids itself and is paired by them first. The layers whose
 `componentsTable` is the table of the entries name the slice ids; an entry
 paired by neither slice id nor revision row is taken over whole.
 `deriveSliceIds`, `deriveLayer`, `deriveCake` and `deriveComponent` each run a
@@ -716,23 +745,23 @@ The Join system provides SQL-like operations on query results.
 ```typescript
 class Join {
   // Selection (columns)
-  select(columnSelection: ColumnSelection): void
+  select(columnSelection: ColumnSelection): void;
 
   // Filtering (rows)
-  filter(rowFilter: RowFilter): void
+  filter(rowFilter: RowFilter): void;
 
   // Sorting
-  sort(rowSort: RowSort): void
+  sort(rowSort: RowSort): void;
 
   // Value mutation
-  setValue(setValue: SetValue): void
+  setValue(setValue: SetValue): void;
 
   // Whole-component replacement (see "Put Component" below)
-  putComponent(data: PutComponent): void
+  putComponent(data: PutComponent): void;
 
   // Result access
-  async rows(): Promise<JoinRows>
-  async columns(): Promise<JoinColumn[]>
+  async rows(): Promise<JoinRows>;
+  async columns(): Promise<JoinColumn[]>;
 }
 ```
 
@@ -769,10 +798,10 @@ class ColumnSelection {
   constructor(
     route: Route,
     columns: ColumnInfo[],
-    selectionType: 'include' | 'exclude' = 'include'
-  )
+    selectionType: 'include' | 'exclude' = 'include',
+  );
 
-  process(rows: JoinRows): JoinRows
+  process(rows: JoinRows): JoinRows;
 }
 ```
 
@@ -780,12 +809,9 @@ class ColumnSelection {
 
 ```typescript
 class RowFilter {
-  constructor(
-    route: Route,
-    filters: Record<string, FilterProcessor>
-  )
+  constructor(route: Route, filters: Record<string, FilterProcessor>);
 
-  process(rows: JoinRows): JoinRows
+  process(rows: JoinRows): JoinRows;
 }
 ```
 
@@ -857,7 +883,7 @@ document write) instead of one edit per changed field.
 Applying it appends the component to the layer's `add` map, i.e.
 **`Layer.add[sliceId] = <ref of component>`**, append-only:
 
-- The new layer row's `base` is set to the layer's *current* ref, so the
+- The new layer row's `base` is set to the layer's _current_ ref, so the
   write chains onto the existing layer history (see
   `LayerController.resolveBaseLayer`) instead of rewriting it. Every
   slice already reachable through that history — both the layer's own
@@ -872,11 +898,11 @@ Applying it appends the component to the layer's `add` map, i.e.
   idempotent.
 
 **SliceId maintenance (new documents are fully readable).** Slice
-membership is resolved *separately* from `add`, from the sliceIds base
+membership is resolved _separately_ from `add`, from the sliceIds base
 chain — and by two different anchors: a layer-level sliceId-filtered
 `db.get` resolves it from the layer's `sliceIdsTableRow`, while
 `db.join` (the engine `MultiEditProcessor.applyEditHistory` rebuilds
-joins with) resolves it from the *cake's* `sliceIdsRow`. So writing only
+joins with) resolves it from the _cake's_ `sliceIdsRow`. So writing only
 `add[sliceId]` would leave a brand-new document invisible to those
 readers. `putComponent` therefore also extends the slice set: it emits a
 new `SliceIds` row `{ base: <current tip>, add: [sliceId] }` and points
@@ -893,7 +919,7 @@ publish via **both** a `db.get([sliceId])` filter and the sliceId-driven
 regular cake tree whose target layer's `add` map has one entry shaped
 as a nested component tree — exactly the shape the existing `layers`
 branch of `Db._insert` already resolves (write the component, take its
-ref, rebuild `add[sliceId] = ref`). The one thing that route does *not*
+ref, rebuild `add[sliceId] = ref`). The one thing that route does _not_
 write is the sliceIds table, so `Join.putComponent` surfaces the new
 `SliceIds` row(s) via `pendingSliceIdsInsert` and `MultiEditProcessor`
 persists them (via `core.import`, content-addressed and idempotent)
