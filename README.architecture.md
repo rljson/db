@@ -698,6 +698,10 @@ next)` is derived once; the promise is memorised, so the same pair reached
 twice, e.g. a slice ids row shared by the layers of a cake, gives the same
 derived row. Created rows are hashed with `hip` and kept by table; `_row` reads
 them before the store, so derived rows can be derived further in the same run.
+Entries of a list of references are paired by slice id first: the slice id is
+the identity of a row in Rljson, revision rows are optional. The layers whose
+`componentsTable` is the table of the entries name the slice ids; an entry
+paired by neither slice id nor revision row is taken over whole.
 `deriveSliceIds`, `deriveLayer`, `deriveCake` and `deriveComponent` each run a
 new `Derivation` and return its ref and rows.
 

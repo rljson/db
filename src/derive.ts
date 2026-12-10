@@ -224,9 +224,9 @@ export class Derivation {
    * Derives a row against its predecessor, whatever its table: the entry
    * point. Cakes, layers and slice ids are derived. A component follows its
    * reference columns and derives each changed child against the child it
-   * replaces; in a list of references, a child is paired with the entry a
-   * revision row names as its predecessor. A child without one is taken
-   * over.
+   * replaces; in a list of references, a child is paired with the old entry
+   * a layer assigns to the same slice id, or else with the entry a revision
+   * row names as its predecessor. A child without either is taken over.
    * @param table - The table of both rows
    * @param previous - The ref of the predecessor
    * @param next - The ref of the new row
@@ -310,7 +310,9 @@ export class Derivation {
           result.push(entry);
           continue;
         }
-        const old = await this._predecessorIn(table, ref, oldRefs);
+        const old =
+          (await this._sameSliceIdIn(table, ref, oldRefs)) ??
+          (await this._predecessorIn(table, ref, oldRefs));
         const derived =
           old === undefined ? ref : await this.component(table, old, ref);
         if (derived === ref) {
@@ -336,6 +338,43 @@ export class Derivation {
     }
 
     return after;
+  }
+
+  // ...........................................................................
+  /**
+   * The entry of a list that a layer assigns to a slice id the new entry has
+   * too: the slice id is the identity of a row in Rljson.
+   * @param table - The table of the entries
+   * @param successor - The new entry
+   * @param candidates - The entries of the old list
+   * @returns The entry with the same slice id, or undefined
+   */
+  private async _sameSliceIdIn(
+    table: TableKey,
+    successor: Ref,
+    candidates: Set<string>,
+  ): Promise<Ref | undefined> {
+    const sliceIdsOf = new Map<string, Set<string>>();
+    for (const cfg of (await this._tableCfgs()).values()) {
+      if (cfg.type !== 'layers') continue;
+      const layers = await this._readWhere(cfg.key, { componentsTable: table });
+      for (const layer of layers as unknown as Layer[]) {
+        for (const [sliceId, ref] of Object.entries(layer.add)) {
+          if (sliceId.startsWith('_')) continue;
+          const ids = sliceIdsOf.get(ref as string) ?? new Set<string>();
+          ids.add(sliceId);
+          sliceIdsOf.set(ref as string, ids);
+        }
+      }
+    }
+
+    const own = sliceIdsOf.get(successor);
+    if (!own) return undefined;
+    for (const candidate of candidates) {
+      const ids = sliceIdsOf.get(candidate);
+      if (ids && [...ids].some((id) => own.has(id))) return candidate;
+    }
+    return undefined;
   }
 
   // ...........................................................................

@@ -75,6 +75,15 @@ const cfgs: TableCfg[] = [
     column('carsRef', 'string', { type: 'sliceIds', tableKey: 'carIds' }),
     column('pricesRef', 'string', { type: 'layers', tableKey: 'priceLayers' }),
   ]),
+  createSliceIdsTableCfg('dealerIds'),
+  createLayerTableCfg('dealerLayers'),
+  componentsCfg('networks', [
+    column('name', 'string'),
+    column('dealersRef', 'jsonArray', {
+      type: 'components',
+      tableKey: 'dealers',
+    }),
+  ]),
   componentsCfg('regions', [
     column('name', 'string'),
     column('dealerRef', 'string', { type: 'components', tableKey: 'dealers' }),
@@ -669,6 +678,90 @@ describe('deriveComponent', () => {
 
     expect(row.catalogsRef).toEqual([cake, ref(other2025)]);
     expect(derived.ref).toBe(ref(row));
+  });
+
+  describe('pairs a list of references by slice id', () => {
+    let dealer2025: Json;
+    let dealer2026: Json;
+    let other: Json;
+    let dealerIds: Json;
+
+    beforeEach(async () => {
+      [dealer2025, dealer2026, other] = await write('dealers', [
+        { name: 'A', pricesRef: ref(prices2025) },
+        { name: 'A', pricesRef: ref(prices2026) },
+        { name: 'B', pricesRef: ref(prices2026) },
+      ]);
+      [dealerIds] = await write('dealerIds', [
+        { add: ['berlin', 'hamburg', 'munich'] },
+      ]);
+    });
+
+    const layer = (add: Record<string, string>) => ({
+      sliceIdsTable: 'dealerIds',
+      sliceIdsTableRow: ref(dealerIds),
+      componentsTable: 'dealers',
+      add,
+    });
+
+    const network = async (before: Json[], after: Json[]) => {
+      const [a, b] = await write('networks', [
+        { name: 'N', dealersRef: before.map(ref) },
+        { name: 'N', dealersRef: after.map(ref) },
+      ]);
+      return deriveComponent(io, 'networks', ref(a), ref(b));
+    };
+
+    it('derives the entry with the same slice id, without revisions', async () => {
+      await write('dealerLayers', [
+        layer({ berlin: ref(dealer2025), hamburg: ref(dealer2025) }),
+        layer({ munich: ref(other), berlin: ref(dealer2026) }),
+      ]);
+
+      const derived = await network([other, dealer2025], [dealer2026]);
+      const row = derived.rows.networks._data[0] as { dealersRef: string[] };
+      const dealer = await (async () => {
+        await store(derived.rows);
+        return rowOf<{ pricesRef: string }>('dealers', row.dealersRef[0]);
+      })();
+      const prices = await rowOf<Layer>('priceLayers', dealer.pricesRef);
+
+      expect(row.dealersRef[0]).not.toBe(ref(dealer2026));
+      expect(prices.base).toBe(ref(prices2025));
+    });
+
+    it('prefers the slice id over a revision row', async () => {
+      await write('dealerLayers', [
+        layer({ berlin: ref(dealer2025), munich: ref(other) }),
+        layer({ berlin: ref(dealer2026) }),
+      ]);
+      await write('catalogRevisions', [
+        {
+          table: 'dealers',
+          predecessor: ref(other),
+          successor: ref(dealer2026),
+          timestamp: 1,
+        },
+      ]);
+
+      // Paired with B through the revision, nothing would change: B has the
+      // prices of 2026 already
+      const derived = await network([other, dealer2025], [dealer2026]);
+      const row = derived.rows.networks._data[0] as { dealersRef: string[] };
+
+      expect(row.dealersRef[0]).not.toBe(ref(dealer2026));
+    });
+
+    it('takes an entry over whose slice ids are new', async () => {
+      await write('dealerLayers', [
+        layer({ berlin: ref(dealer2025) }),
+        layer({ munich: ref(dealer2026) }),
+      ]);
+
+      const derived = await network([dealer2025], [dealer2026]);
+
+      expect(derived.rows).toEqual({});
+    });
   });
 
   it('takes a reference without a predecessor over', async () => {

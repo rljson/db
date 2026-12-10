@@ -694,7 +694,9 @@ data as `next`:
 - `deriveComponent` takes rows of any table: it derives cakes, layers and
   slice ids, and for a component it follows the reference columns, calling
   itself for each changed child. In a list of references, a new entry is
-  paired with the old entry a revision row names as its `predecessor`
+  paired with the old entry a layer assigns to the same slice id, or else
+  with the old entry a revision row names as its `predecessor`; revision
+  rows are optional
 
 An unchanged child (the same ref on both sides) is taken over as it is. A row
 that means the same as its predecessor returns the predecessor's ref. A row
