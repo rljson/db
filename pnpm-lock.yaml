@@ -5,6 +5,8 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
+  '@rljson/io': link:./.gg/ts_links/@rljson/io
+  '@rljson/hash': link:./.gg/ts_links/@rljson/hash
   eslint-plugin-tsdoc>@typescript-eslint/utils: ^8.62.1
 
 importers:
@@ -12,11 +14,11 @@ importers:
   .:
     dependencies:
       '@rljson/hash':
-        specifier: 0.0.22
-        version: 0.0.22
+        specifier: link:.gg/ts_links/@rljson/hash
+        version: link:.gg/ts_links/@rljson/hash
       '@rljson/io':
-        specifier: 0.0.92
-        version: 0.0.92
+        specifier: link:.gg/ts_links/@rljson/io
+        version: link:.gg/ts_links/@rljson/io
       '@rljson/json':
         specifier: 0.0.23
         version: 0.0.23
@@ -291,18 +293,6 @@ packages:
   '@rljson/dna-rljson@0.4.0':
     resolution: {integrity: sha512-w5RpVjRv0719GBvotxmmMLyMgLF2UApbJx03ElkITJspjA9Prtf1y/mpPY3AqGpv0+q4UmxKesDUKRcGZpHGLA==}
     engines: {node: '>=22'}
-
-  '@rljson/hash@0.0.22':
-    resolution: {integrity: sha512-TP9TPKeE4ksyRy4q7EUOyETLrqH9Vbk7PzT8nCosDV6d8p+17TwPlL2tPqDqchBzSvKy8cRB9az7oZ27L6i9kg==}
-    engines: {node: '>=22.14.0'}
-
-  '@rljson/io@0.0.92':
-    resolution: {integrity: sha512-BjCjZXFrHJMOuaiu+My8ForT5u5iuZrfYUmBMOCRlKWQvzzfwkZQ/KnMOd6CkA6XUtpqdIByAdsJ6w25ZXO8jA==}
-    engines: {node: '>=22.14.0'}
-
-  '@rljson/is-ready@0.0.22':
-    resolution: {integrity: sha512-y8kvC7AZRnj3g1h4ABehhNEVbjxMtjKJZJEPT4/NESF2BtYKpXX5DVRJnbL+YMwSJoXVVklhQMzWDmRqvtcOtA==}
-    engines: {node: '>=22.14.0'}
 
   '@rljson/json@0.0.23':
     resolution: {integrity: sha512-ViYo8zx0z/SomjpS2f+xK+tS7HTwZI1HzRarHpXO3spVjpaF+GKCa7HgDXoV/Wc+zsliDzo8wz7S5NFb0yZaow==}
@@ -1739,7 +1729,7 @@ snapshots:
 
   '@rljson/converter@0.1.2':
     dependencies:
-      '@rljson/hash': 0.0.22
+      '@rljson/hash': link:.gg/ts_links/@rljson/hash
       '@rljson/json': 0.0.23
       '@rljson/rljson': 0.0.91
       object-traversal: 1.0.1
@@ -1755,37 +1745,23 @@ snapshots:
       '@ggdna/dna-readme': 0.5.0
       '@ggdna/dna-translate': 0.6.0
 
-  '@rljson/hash@0.0.22':
-    dependencies:
-      '@rljson/json': 0.0.23
-
-  '@rljson/io@0.0.92':
-    dependencies:
-      '@rljson/hash': 0.0.22
-      '@rljson/is-ready': 0.0.22
-      '@rljson/json': 0.0.23
-      '@rljson/rljson': 0.0.92
-      '@rljson/validate': 0.0.19
-
-  '@rljson/is-ready@0.0.22': {}
-
   '@rljson/json@0.0.23': {}
 
   '@rljson/rljson@0.0.91':
     dependencies:
-      '@rljson/hash': 0.0.22
+      '@rljson/hash': link:.gg/ts_links/@rljson/hash
       '@rljson/json': 0.0.23
       nanoid: 6.0.2
 
   '@rljson/rljson@0.0.92':
     dependencies:
-      '@rljson/hash': 0.0.22
+      '@rljson/hash': link:.gg/ts_links/@rljson/hash
       '@rljson/json': 0.0.23
       nanoid: 6.0.2
 
   '@rljson/validate@0.0.19':
     dependencies:
-      '@rljson/hash': 0.0.22
+      '@rljson/hash': link:.gg/ts_links/@rljson/hash
       '@rljson/json': 0.0.23
       '@rljson/rljson': 0.0.92
 
