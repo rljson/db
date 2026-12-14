@@ -8,6 +8,7 @@ overrides:
   '@rljson/io': link:./.gg/ts_links/@rljson/io
   '@rljson/hash': link:./.gg/ts_links/@rljson/hash
   eslint-plugin-tsdoc>@typescript-eslint/utils: ^8.62.1
+  '@rljson/validate': link:./.gg/ts_links/@rljson/validate
 
 importers:
 
@@ -26,8 +27,8 @@ importers:
         specifier: 0.0.92
         version: 0.0.92
       '@rljson/validate':
-        specifier: 0.0.19
-        version: 0.0.19
+        specifier: link:.gg/ts_links/@rljson/validate
+        version: link:.gg/ts_links/@rljson/validate
       filtrex:
         specifier: ^3.1.0
         version: 3.1.0
@@ -304,10 +305,6 @@ packages:
 
   '@rljson/rljson@0.0.92':
     resolution: {integrity: sha512-Blg/40E3jQl4fg8n9V/6rj17+SnyCjdpd/Z2OkDe1qcMxL7HEoHg09q9EoL+WlkGImGFm4gzDsWteMdr790EEQ==}
-    engines: {node: '>=22.14.0'}
-
-  '@rljson/validate@0.0.19':
-    resolution: {integrity: sha512-ZshBnXHoQmzsbJ8i8KzWlAiQyg85RtC8/91mTOAxoWqEJ07CiabYLdLnzp/49yCtafCbIAS0Jm3zwUmRTaz6+w==}
     engines: {node: '>=22.14.0'}
 
   '@rolldown/binding-android-arm-eabi@1.3.4':
@@ -1758,12 +1755,6 @@ snapshots:
       '@rljson/hash': link:.gg/ts_links/@rljson/hash
       '@rljson/json': 0.0.23
       nanoid: 6.0.2
-
-  '@rljson/validate@0.0.19':
-    dependencies:
-      '@rljson/hash': link:.gg/ts_links/@rljson/hash
-      '@rljson/json': 0.0.23
-      '@rljson/rljson': 0.0.92
 
   '@rolldown/binding-android-arm-eabi@1.3.4':
     optional: true
