@@ -38,6 +38,16 @@
 - The slice ids of a layer are now those of its own slice ids row, resolved;
   the assignments are merged with `mergeLayer` of `@rljson/rljson`. Tests
   build and resolve chains of layers and slice ids rows.
+### Tests before the build, not inside it
+
+- `pnpm run build` runs the tests through `prebuild` instead of starting
+  with `pnpm test`. `gg do publish` runs the tests itself, only where the
+  checks have not passed for the released state, builds with
+  `--config.enable-pre-post-scripts=false` and uploads with
+  `--ignore-scripts`, so a release no longer runs the whole test suite a
+  second time after the merge.
+- `prepublishOnly` only builds: the build's `prebuild` runs the tests,
+  a second `pnpm run test` after it ran them twice.
 
 ### Built on the newest `@rljson` packages
 
