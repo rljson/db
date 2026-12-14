@@ -21,9 +21,10 @@
   ],
   "type": "module",
   "scripts": {
-    "build": "pnpm test && vite build && tsc && node scripts/copy-readme-to-dist.js",
+    "prebuild": "pnpm run test",
+    "build": "vite build && tsc && node scripts/copy-readme-to-dist.js",
     "test": "pnpm exec vitest run --coverage && pnpm run lint",
-    "prepublishOnly": "pnpm run build && pnpm run test",
+    "prepublishOnly": "pnpm run build",
     "lint": "tsc --noEmit && pnpm exec eslint",
     "updateGoldens": "cross-env UPDATE_GOLDENS=true pnpm test"
   },
