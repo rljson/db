@@ -41,3 +41,5 @@ Use the following skills in Claude
 ```
 
 `/gg` lists the skills of the workflow and says which one comes next.
+`/gg-maintain` upgrades the whole ocean with `gg do maintain` and takes
+care of the pull requests that need a manual merge.

@@ -64,6 +64,9 @@ Zuerst jenen lesen; dieser ergänzt nur die Besonderheiten.
 
 ```bash
 pnpm test
+pnpm run lint
 ```
 
-`vitest`, `eslint` und der Prettier-Check müssen alle sauber sein.
+`pnpm test` führt `vitest` mit Coverage aus, `pnpm run lint` die Linter. Beide
+müssen sauber sein; `gg can commit` führt beide aus. Lint gehört nicht ins
+`test`-Skript: gg und die CI linten selbst, darin liefen die Linter doppelt.
