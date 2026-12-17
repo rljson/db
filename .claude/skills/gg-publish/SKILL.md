@@ -1,6 +1,6 @@
 ---
 name: gg-publish
-description: Prepares the release of a reviewed ticket and hands `gg do publish` over to the user. Use when the user says "/gg-publish" or asks to release the ticket.
+description: Prepares the release of a reviewed ticket, hands `gg do publish` over to the user and finishes the ticket in its project management repo afterwards. Use when the user says "/gg-publish" or asks to release the ticket.
 ---
 
 # Publish
@@ -46,6 +46,13 @@ terminal must stay outside the ticket — `-i` names the ticket instead.
 
 It asks whether the ticket and the remote feature branches may be deleted.
 If the user declines, run `/gg-cleanup` afterwards.
+
+## 4. Finish the ticket in the project management repo
+
+Once the user reports that the publish went through: if the ticket has a
+project management repo, follow what its `doc/en/guides/pm-repo-guide.md`
+says about finishing a ticket after it is published. If the repo has no
+such guide, or the guide says nothing about it, do nothing.
 
 ## Important
 

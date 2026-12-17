@@ -13,10 +13,16 @@ below, in this order — it is the order of a ticket's life.
   through `gg do commit`
 - `/gg-push` — pushes the ticket branches with `gg do push`
 - `/gg-review` — writes the blog posts, opens the pull requests with
-  `gg do review` and reviews the changes
+  `gg do review`, reviews the changes and ends with the `gg do publish`
+  commands
 - `/gg-publish` — prepares the release and hands `gg do publish` over to
   the user
 - `/gg-cleanup` — removes what the published ticket left behind
+
+Outside a ticket:
+
+- `/gg-maintain` — runs `gg do maintain` for the ocean and takes care of
+  the pull requests that need a manual merge
 
 A repo may carry more `gg-` skills than these. Look at
 `.claude/skills/gg-*` and add what you find there, with the `description`

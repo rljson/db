@@ -1,6 +1,6 @@
 ---
 name: gg-review
-description: Writes the blog posts of the ticket, opens the pull requests with `gg do review` and prints their URLs, and reviews the changes. Use when the user says "/gg-review" or asks to review the current ticket.
+description: Writes the blog posts of the ticket, opens the pull requests with `gg do review` and prints their URLs, reviews the changes, and ends with the `gg do publish` commands. Use when the user says "/gg-review" or asks to review the current ticket.
 ---
 
 # Review
@@ -57,16 +57,34 @@ output, so pass the URLs on:
 - Print every URL to the user, one line per repo: `<repo>: <url>`. Name
   each repo that gg reports as `No pull request for <repo>`, with the
   reason
-- Do not open the pull requests in the browser — print the URLs and leave
-  opening them to the user.
+- Then ask the user whether to open all pull requests in the browser,
+  for example: `Open all 3 pull requests in the browser?`. When the user
+  agrees, open each URL in a tab of its own: `open <url> …` on macOS,
+  `xdg-open <url>` per URL on Linux, `start "" <url>` per URL on Windows.
+  When the user declines, leave it at the URLs.
 
 ## 4. Review the changes
 
 Load the `/review-light` skill and execute it.
 
 A fix goes through `/gg-commit` and `/gg-push`, then run `gg do review`
-again. Print its pull request URLs as in step 3. Update the blog post of
+again. Print its pull request URLs and offer to open them as in
+step 3. Update the blog post of
 the repo when the fix changes what it describes.
+
+## 5. Print the publish commands
+
+End the review with the commands that publish the ticket, so the user can
+run them once the pull requests are green. Fill in the real workspace root
+and ticket folder:
+
+```bash
+cd ~/dev/ # workspace root
+gg do publish -i fix_login_crash
+```
+
+Point to `/gg-publish`, which checks `.gg/publish_config.json` first. Print
+the commands again after every new `gg do review`.
 
 ## Important
 
@@ -75,4 +93,5 @@ the repo when the fix changes what it describes.
   the project management repo.
 - Never start `gg do review` without the user's confirmation.
 - Always print the pull request URLs after `gg do review`.
-- Never open a pull request in the browser on your own.
+- Always end the review with the `gg do publish` commands.
+- Never open a pull request in the browser without asking the user first.

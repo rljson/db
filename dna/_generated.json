@@ -13,73 +13,73 @@
       "name": "dna-readme",
       "package": "@ggdna/dna-readme",
       "ecosystem": "node",
-      "resolvedVersion": "0.5.0",
+      "resolvedVersion": "0.5.1",
       "via": "dna-rljson",
-      "hash": "0xfb507a8f6df4e668"
+      "hash": "0xc51da9e806fde815"
     },
     {
       "name": "dna-guides",
       "package": "@ggdna/dna-guides",
       "ecosystem": "node",
-      "resolvedVersion": "0.4.0",
+      "resolvedVersion": "0.4.1",
       "via": "dna-rljson",
-      "hash": "0xe7278eb369ec123e"
+      "hash": "0x85b11e5abdc8038e"
     },
     {
       "name": "dna-translate",
       "package": "@ggdna/dna-translate",
       "ecosystem": "node",
-      "resolvedVersion": "0.6.0",
+      "resolvedVersion": "0.6.1",
       "via": "dna-rljson",
-      "hash": "0x5f5ce89a81e1d577"
+      "hash": "0x1f214415657baf6c"
     },
     {
       "name": "dna-index",
       "package": "@ggdna/dna-index",
       "ecosystem": "node",
-      "resolvedVersion": "0.4.0",
+      "resolvedVersion": "0.4.1",
       "via": "dna-rljson",
-      "hash": "0x532ce1a52531ab4e"
+      "hash": "0x13514d2ac1abd155"
     },
     {
       "name": "dna-blog",
       "package": "@ggdna/dna-blog",
       "ecosystem": "node",
-      "resolvedVersion": "0.6.0",
+      "resolvedVersion": "0.6.1",
       "via": "dna-rljson",
-      "hash": "0xc345e17cd58e47f9"
+      "hash": "0x83384df331143de2"
     },
     {
       "name": "dna-install",
       "package": "@ggdna/dna-install",
       "ecosystem": "node",
-      "resolvedVersion": "0.5.0",
+      "resolvedVersion": "0.5.1",
       "via": "dna-rljson",
-      "hash": "0x3c900ab652461666"
+      "hash": "0x5e069a5f866207d6"
     },
     {
       "name": "dna-clean-code",
       "package": "@ggdna/dna-clean-code",
       "ecosystem": "node",
-      "resolvedVersion": "0.6.0",
+      "resolvedVersion": "0.6.3",
       "via": "dna-rljson",
-      "hash": "0x4b0a9c8a68fd4549"
+      "hash": "0xa886a4438c1ed24e"
     },
     {
       "name": "dna-github",
       "package": "@ggdna/dna-github",
       "ecosystem": "node",
-      "resolvedVersion": "0.3.0",
+      "resolvedVersion": "0.3.1",
       "via": "dna-gg",
-      "hash": "0x22444a547c485b79"
+      "hash": "0x713461ee71e5ce9d"
     },
     {
       "name": "dna-gg",
       "package": "@ggdna/dna-gg",
       "ecosystem": "node",
-      "resolvedVersion": "2.0.0",
+      "resolvedVersion": "2.4.1",
       "via": "dna-rljson",
-      "hash": "0x69460d3415cdf522"
+      "hash": "0xe84d896487b255ab"
     },
     {
       "name": "dna-rljson",
@@ -110,7 +110,7 @@
   "instances": [
     {
       "path": ".claude/CLAUDE_dna_gg.md",
-      "hash": "0x4bb650f323b19657"
+      "hash": "0xd188445aa7a41937"
     },
     {
       "path": ".claude/CLAUDE_dna_rljson.md",
@@ -133,8 +133,12 @@
       "hash": "0x73f7b066afd0d319"
     },
     {
+      "path": ".claude/skills/gg-maintain/SKILL.md",
+      "hash": "0x829cde197034d0dd"
+    },
+    {
       "path": ".claude/skills/gg-publish/SKILL.md",
-      "hash": "0x74f377eecaeed44f"
+      "hash": "0xf6b2928d0932570e"
     },
     {
       "path": ".claude/skills/gg-push/SKILL.md",
@@ -142,11 +146,11 @@
     },
     {
       "path": ".claude/skills/gg-review-architecture/SKILL.md",
-      "hash": "0xf2a5279f75852e09"
+      "hash": "0x5d3b51611943fe38"
     },
     {
       "path": ".claude/skills/gg-review/SKILL.md",
-      "hash": "0x638bf80cb59c76b7"
+      "hash": "0x7a63025ca8e28917"
     },
     {
       "path": ".claude/skills/gg-ticket/SKILL.md",
@@ -154,7 +158,7 @@
     },
     {
       "path": ".claude/skills/gg/SKILL.md",
-      "hash": "0x99fd7df2f7156e96"
+      "hash": "0xaf1254293a825e33"
     },
     {
       "path": ".claude/skills/guide/SKILL.md",
@@ -194,7 +198,7 @@
     },
     {
       "path": ".pubignore",
-      "hash": "0x10fe87dfdc9683ef"
+      "hash": "0xca2cec853fa09253"
     },
     {
       "path": "doc/de/guides/architecture-guide.md",
@@ -218,7 +222,7 @@
     },
     {
       "path": "doc/de/guides/develop-guide.md",
-      "hash": "0x997415826ac923df"
+      "hash": "0x1f274751a16b8e29"
     },
     {
       "path": "doc/de/guides/develop-without-ai-guide.md",
@@ -234,7 +238,7 @@
     },
     {
       "path": "doc/de/guides/for-ai/ai-dev-guide.md",
-      "hash": "0xceb6567322b2b035"
+      "hash": "0x308b591abb5d362d"
     },
     {
       "path": "doc/de/guides/for-ai/ai-review-guide.md",
@@ -322,7 +326,7 @@
     },
     {
       "path": "doc/de/guides/test-guide-typescript.md",
-      "hash": "0xca6ece16794e0ad7"
+      "hash": "0xed5255d1069caec7"
     },
     {
       "path": "doc/de/guides/test-guide.md",
@@ -366,7 +370,7 @@
     },
     {
       "path": "doc/en/guides/develop-guide.md",
-      "hash": "0xfe14c1e075e1d6cc"
+      "hash": "0x2606f915ac22a3ff"
     },
     {
       "path": "doc/en/guides/develop-without-ai-guide.md",
@@ -382,7 +386,7 @@
     },
     {
       "path": "doc/en/guides/for-ai/ai-dev-guide.md",
-      "hash": "0x2222886453f8a47e"
+      "hash": "0x1fec198ab62b0f3a"
     },
     {
       "path": "doc/en/guides/for-ai/ai-review-guide.md",
@@ -470,7 +474,7 @@
     },
     {
       "path": "doc/en/guides/test-guide-typescript.md",
-      "hash": "0x0d8e41f7da94603b"
+      "hash": "0x0aba0a56406c5739"
     },
     {
       "path": "doc/en/guides/test-guide.md",
@@ -518,7 +522,7 @@
     },
     {
       "path": "doc/fa/guides/develop-guide.md",
-      "hash": "0x3e1a23f111642a36"
+      "hash": "0x1e53ab3a2c43acbe"
     },
     {
       "path": "doc/fa/guides/develop-without-ai-guide.md",
@@ -534,7 +538,7 @@
     },
     {
       "path": "doc/fa/guides/for-ai/ai-dev-guide.md",
-      "hash": "0x73687c378e3b9bbc"
+      "hash": "0x119638ebfa97365f"
     },
     {
       "path": "doc/fa/guides/for-ai/ai-review-guide.md",
@@ -622,7 +626,7 @@
     },
     {
       "path": "doc/fa/guides/test-guide-typescript.md",
-      "hash": "0xc5af048dcbd6a682"
+      "hash": "0x39d817e5e7568598"
     },
     {
       "path": "doc/fa/guides/test-guide.md",
