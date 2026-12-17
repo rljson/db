@@ -41,4 +41,5 @@ Folgende Skills in Claude verwenden
 ```
 
 `/gg` listet die Skills des Workflows auf und sagt, welcher als Nächstes
-kommt.
+kommt. `/gg-maintain` aktualisiert den ganzen Ocean mit `gg do maintain`
+und kümmert sich um die Pull Requests, die von Hand gemergt werden müssen.

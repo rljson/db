@@ -62,6 +62,9 @@ Read that one first; this only fills in the specifics.
 
 ```bash
 pnpm test
+pnpm run lint
 ```
 
-`vitest`, `eslint` and the Prettier check all have to be clean.
+`pnpm test` runs `vitest` with coverage, `pnpm run lint` the linters. Both
+have to be clean; `gg can commit` runs both. Keep lint out of the `test`
+script: gg and CI lint on their own, so inside it the linters run twice.

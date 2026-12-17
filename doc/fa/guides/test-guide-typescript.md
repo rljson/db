@@ -62,6 +62,10 @@ found in the LICENSE file in the root of this package.
 
 ```bash
 pnpm test
+pnpm run lint
 ```
 
-`vitest`، `eslint` و بررسی Prettier همگی باید بدون خطا باشند.
+`pnpm test`، `vitest` را با پوشش اجرا می‌کند و `pnpm run lint` لینترها را. هر
+دو باید بدون خطا باشند؛ `gg can commit` هر دو را اجرا می‌کند. lint را در
+اسکریپت `test` نگذار: gg و CI خودشان lint می‌کنند، پس آنجا لینترها دو بار
+اجرا می‌شوند.

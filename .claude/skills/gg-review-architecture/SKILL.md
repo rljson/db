@@ -157,7 +157,7 @@ instead of repeating it.
 
 Record each confirmed decision, including tempting options you rejected,
 even when the target is the current structure: in the project management
-repo's `concepts/decisions`, else in a "Decisions" section of that file.
+repo's `decisions`, else in a "Decisions" section of that file.
 Correct, or replace with a link, every structural claim in `CLAUDE.md`
 that is false or repeats the record; leave behaviour notes alone.
 

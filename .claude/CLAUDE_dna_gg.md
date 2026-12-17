@@ -8,4 +8,5 @@ comes next:
 
 The steps are also available as skills: `/gg-ticket`, `/gg-commit`,
 `/gg-push`, `/gg-review`, `/gg-publish`, `/gg-cleanup`. `/gg` lists them
-and says which one comes next.
+and says which one comes next. `/gg-maintain` runs `gg do maintain` for the
+whole ocean, outside a ticket.
