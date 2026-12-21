@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Slice ids that start with `_`
+
+- Deriving, `MissingRows`, `rowsBetween` and the pairing of list entries
+  keep slice ids that start with `_`. Only the key `_hash` of a layer's
+  `add` is skipped. Before, such a slice id lost its component: a cake
+  with one could not be derived, and its components were not walked.
+
 ### Rows between two refs
 
 - **`rowsBetween(io, next, previous)`** and **`RowsBetween`** return the rows

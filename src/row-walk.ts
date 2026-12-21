@@ -5,7 +5,7 @@
 // found in the LICENSE file in the root of this package.
 
 import { Io } from '@rljson/io';
-import { Rljson, TableCfg } from '@rljson/rljson';
+import { isSliceIdKey, Rljson, TableCfg } from '@rljson/rljson';
 
 /** A row as read from the store. */
 export type Row = Record<string, unknown>;
@@ -171,7 +171,7 @@ export const refsOfRow = (
       add(row['sliceIdsTable'], row['sliceIdsTableRow']);
       for (const [sliceId, ref] of Object.entries((row['add'] ?? {}) as Row)) {
         // Hashing puts a `_hash` into the nested object, too.
-        if (!sliceId.startsWith('_')) add(row['componentsTable'], ref);
+        if (isSliceIdKey(sliceId)) add(row['componentsTable'], ref);
       }
       break;
     case 'cakes':

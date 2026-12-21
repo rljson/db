@@ -298,9 +298,6 @@ export class LayerController<N extends string, C extends Layer>
     const childRefs: ControllerChildProperty[] = [];
 
     for (const [sliceId, ref] of Object.entries(resolvedLayer.add)) {
-      /* v8 ignore next -- @preserve */ /* v8 ignore next -- @preserve */
-      if (sliceId.startsWith('_')) continue;
-
       childRefs.push({
         tableKey: layer.componentsTable,
         ref,

@@ -33,6 +33,7 @@ import {
   deriveLayer,
   deriveSliceIds,
 } from '../src/derive';
+import { rowsBetween } from '../src/rows-between';
 
 // .............................................................................
 // Table configs
@@ -459,6 +460,76 @@ describe('deriveLayer', () => {
 // .............................................................................
 
 describe('deriveCake', () => {
+  describe('with a slice id that starts with _', () => {
+    let polo2025: Cake;
+    let polo2026: Cake;
+
+    beforeEach(async () => {
+      const [cars] = await write('carIds', [{ add: ['golf', '_polo'] }]);
+      const [p2025, p2026] = await write('priceLayers', [
+        {
+          sliceIdsTable: 'carIds',
+          sliceIdsTableRow: ref(cars),
+          componentsTable: 'prices',
+          add: { golf: ref(price.p100), _polo: ref(price.p80) },
+        },
+        {
+          sliceIdsTable: 'carIds',
+          sliceIdsTableRow: ref(cars),
+          componentsTable: 'prices',
+          add: { golf: ref(price.p100), _polo: ref(price.p90) },
+        },
+      ]);
+      [polo2025, polo2026] = (await write('catalogs', [
+        {
+          sliceIdsTable: 'carIds',
+          sliceIdsRow: ref(cars),
+          layers: { priceLayers: ref(p2025) },
+          id: 'vw-2025',
+        },
+        {
+          sliceIdsTable: 'carIds',
+          sliceIdsRow: ref(cars),
+          layers: { priceLayers: ref(p2026) },
+          id: 'vw-2026',
+        },
+      ])) as Cake[];
+    });
+
+    it('derives the change of that slice id', async () => {
+      const derived = await deriveCake(
+        io,
+        'catalogs',
+        ref(polo2025),
+        ref(polo2026),
+      );
+      await store(derived.rows);
+      const layer = derived.rows.priceLayers._data[0] as Layer;
+
+      expect(layer.add).toEqual({
+        _polo: ref(price.p90),
+        _hash: expect.any(String),
+      });
+      expect(await assignmentsOf('priceLayers', ref(layer))).toEqual({
+        golf: ref(price.p100),
+        _polo: ref(price.p90),
+      });
+    });
+
+    it('lists its new component among the rows between both versions', async () => {
+      const derived = await deriveCake(
+        io,
+        'catalogs',
+        ref(polo2025),
+        ref(polo2026),
+      );
+      await store(derived.rows);
+      const between = await rowsBetween(io, derived.ref, ref(polo2025));
+
+      expect(between.prices._data.map(ref)).toEqual([ref(price.p90)]);
+    });
+  });
+
   it('derives the slice ids and every layer once', async () => {
     const derived = await deriveCake(
       io,
@@ -727,6 +798,33 @@ describe('deriveComponent', () => {
       const prices = await rowOf<Layer>('priceLayers', dealer.pricesRef);
 
       expect(row.dealersRef[0]).not.toBe(ref(dealer2026));
+      expect(prices.base).toBe(ref(prices2025));
+    });
+
+    it('derives the entry with the same slice id that starts with _', async () => {
+      const [underscoreIds] = await write('dealerIds', [
+        { add: ['_berlin', '_hamburg', 'munich'] },
+      ]);
+      await write('dealerLayers', [
+        {
+          ...layer({ _berlin: ref(dealer2025), _hamburg: ref(dealer2025) }),
+          sliceIdsTableRow: ref(underscoreIds),
+        },
+        {
+          ...layer({ munich: ref(other), _berlin: ref(dealer2026) }),
+          sliceIdsTableRow: ref(underscoreIds),
+        },
+      ]);
+
+      const derived = await network([other, dealer2025], [dealer2026]);
+      const row = derived.rows.networks._data[0] as { dealersRef: string[] };
+      await store(derived.rows);
+      const dealer = await rowOf<{ pricesRef: string }>(
+        'dealers',
+        row.dealersRef[0],
+      );
+      const prices = await rowOf<Layer>('priceLayers', dealer.pricesRef);
+
       expect(prices.base).toBe(ref(prices2025));
     });
 

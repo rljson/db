@@ -10,6 +10,7 @@ import { Json } from '@rljson/json';
 import {
   Cake,
   ContentType,
+  isSliceIdKey,
   Layer,
   LayerAssignments,
   mergeLayer,
@@ -362,7 +363,7 @@ export class Derivation {
       const layers = await this._readWhere(cfg.key, { componentsTable: table });
       for (const layer of layers as unknown as Layer[]) {
         for (const [sliceId, ref] of Object.entries(layer.add)) {
-          if (sliceId.startsWith('_')) continue;
+          if (!isSliceIdKey(sliceId)) continue;
           const ids = sliceIdsOf.get(ref as string) ?? new Set<string>();
           ids.add(sliceId);
           sliceIdsOf.set(ref as string, ids);
