@@ -84,28 +84,40 @@ export class SliceIdController<N extends string, C extends SliceId[]>
       );
     }
 
-    // sliceIds to add/remove
-    const sliceIds =
-      command.startsWith('add') === true
-        ? ({
-            add: value,
-            ...(refs || this._refs),
-          } as SliceIds & { _hash?: string })
-        : ({
-            add: [],
-            remove: value,
-            ...(refs || this._refs),
-          } as SliceIds & { _hash?: string });
+    // sliceIds to add/remove. An empty remove is left out: it would give the
+    // same slice ids another hash.
+    const isAdd = command.startsWith('add');
+    const sliceIds = {
+      add: isAdd ? value : [],
+      ...(!isAdd && value.length > 0 ? { remove: value } : {}),
+      ...(refs || this._refs),
+    } as SliceIds & { _hash?: string };
+
+    // Slice ids that change nothing are their base
+    if (value.length === 0 && sliceIds.base) {
+      return [this._insertHistoryRow(sliceIds.base, origin)];
+    }
 
     const rlJson = { [this._tableKey]: { _data: [sliceIds] } } as Rljson;
 
     //Write component to io
     await this._core.import(rlJson);
 
-    //Create InsertHistoryRow
-    const result = {
+    return [
+      this._insertHistoryRow(hsh(sliceIds as Json)._hash as string, origin),
+    ];
+  }
+
+  /**
+   * The insert history row of inserted slice ids.
+   * @param ref - The ref of the slice ids
+   * @param origin - Who inserted them
+   * @returns The insert history row
+   */
+  private _insertHistoryRow(ref: Ref, origin?: Ref): InsertHistoryRow<any> {
+    return {
       //Ref to component
-      [this._tableKey + 'Ref']: hsh(sliceIds as Json)._hash as string,
+      [this._tableKey + 'Ref']: ref,
 
       //Data from edit
       route: '',
@@ -114,8 +126,6 @@ export class SliceIdController<N extends string, C extends SliceId[]>
       //Unique id/timestamp
       timeId: timeId(),
     } as InsertHistoryRow<any>;
-
-    return [result];
   }
 
   async get(where: string | Json, filter?: Json): Promise<Rljson> {

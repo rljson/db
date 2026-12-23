@@ -10,6 +10,7 @@ import {
   ComponentRef,
   InsertCommand,
   InsertHistoryRow,
+  isSliceIdKey,
   Layer,
   LayerRef,
   LayersTable,
@@ -125,34 +126,38 @@ export class LayerController<N extends string, C extends Layer>
         : (compRef as ComponentRef);
     }
 
-    // layer to add/remove
-    const layer = isAdd
-      ? {
-          ...value,
-          ...{
-            add: normalizedValue as Record<SliceId, ComponentRef>,
-            remove: {},
-          },
-          ...refs,
-        }
-      : {
-          ...value,
-          ...{
-            remove: normalizedValue as Record<SliceId, ComponentRef>,
-            add: {},
-          },
-          ...refs,
-        };
+    // layer to add/remove. An empty remove is left out: it would give the
+    // same layer another hash.
+    const row: Json = { ...(value as Json) };
+    delete row['remove'];
+    row['add'] = isAdd ? normalizedValue : {};
+    const isEmpty = !Object.keys(normalizedValue).some(isSliceIdKey);
+    if (!isAdd && !isEmpty) row['remove'] = normalizedValue;
+    const layer = { ...row, ...refs } as Layer;
+
+    // A layer that changes nothing is its base
+    if (isEmpty && layer.base && (await this._hasSliceIdsOfBase(layer))) {
+      return [this._insertHistoryRow(layer.base, origin)];
+    }
 
     const rlJson = { [this._tableKey]: { _data: [layer] } } as Rljson;
 
     //Write component to io
     await this._core.import(rlJson);
 
-    //Create InsertHistoryRow
-    const result = {
+    return [this._insertHistoryRow(hsh(layer as Json)._hash as string, origin)];
+  }
+
+  /**
+   * The insert history row of an inserted layer.
+   * @param ref - The ref of the layer
+   * @param origin - Who inserted it
+   * @returns The insert history row
+   */
+  private _insertHistoryRow(ref: Ref, origin?: Ref): InsertHistoryRow<any> {
+    return {
       //Ref to component
-      [this._tableKey + 'Ref']: hsh(layer as Json)._hash as string,
+      [this._tableKey + 'Ref']: ref,
 
       //Data from edit
       route: '',
@@ -161,8 +166,23 @@ export class LayerController<N extends string, C extends Layer>
       //Unique id/timestamp
       timeId: timeId(),
     } as InsertHistoryRow<any>;
+  }
 
-    return [result];
+  /**
+   * Whether a layer has the slice ids row of its base.
+   * @param layer - The layer, with a base
+   * @returns True if so; false also when the base is not stored
+   */
+  private async _hasSliceIdsOfBase(layer: Layer): Promise<boolean> {
+    const { [this._tableKey]: table } = await this._core.readRow(
+      this._tableKey,
+      layer.base as string,
+    );
+    const base = table._data[0] as Layer | undefined;
+    return (
+      base?.sliceIdsTable === layer.sliceIdsTable &&
+      base.sliceIdsTableRow === layer.sliceIdsTableRow
+    );
   }
 
   async get(where: string | Json, filter?: Json): Promise<Rljson> {

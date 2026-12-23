@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### One form for `add` and `remove`
+
+- `LayerController.insert` and `SliceIdController.insert` write no empty
+  `remove`; it would give the same content another hash.
+- An insert that changes nothing against its base returns the ref of the base
+  and writes no row. For a layer, its slice ids row must be that of the base.
+- `Core.import` refuses rows with an empty `remove`, also when the data points
+  to rows it does not contain. Rows that are stored already can still be
+  read, and can serve as predecessors.
+
 ### Slice ids that start with `_`
 
 - Deriving, `MissingRows`, `rowsBetween` and the pairing of list entries
